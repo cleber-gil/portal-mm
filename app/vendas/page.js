@@ -121,12 +121,13 @@ export default async function VendasPage({ searchParams }) {
   const collection = searchParams?.collection || "";
   const client = searchParams?.client || "";
   const family = searchParams?.family || "";
+  const seller = searchParams?.seller || "";
   const scope = searchParams?.scope || "clientes";
 
   let report = null;
   let errorMsg = "";
   try {
-    report = await getReport({ start, end, branch, collection, client, family, scope, allowedBranches });
+    report = await getReport({ start, end, branch, collection, client, family, seller, scope, allowedBranches });
   } catch (e) {
     errorMsg = e.message || String(e);
   }
@@ -143,12 +144,13 @@ export default async function VendasPage({ searchParams }) {
     ...(collection ? { collection } : {}),
     ...(client ? { client } : {}),
     ...(family ? { family } : {}),
+    ...(seller ? { seller } : {}),
     ...(scope !== "clientes" ? { scope } : {}),
   }).toString();
 
   // link para a mesma tela trocando só o escopo
   const scopeHref = (id) => {
-    const q = new URLSearchParams({ start, end, ...(branch ? { branch } : {}), ...(collection ? { collection } : {}), ...(client ? { client } : {}), ...(family ? { family } : {}) });
+    const q = new URLSearchParams({ start, end, ...(branch ? { branch } : {}), ...(collection ? { collection } : {}), ...(client ? { client } : {}), ...(family ? { family } : {}), ...(seller ? { seller } : {}) });
     if (id !== "clientes") q.set("scope", id);
     return `/vendas?${q.toString()}`;
   };
@@ -156,6 +158,7 @@ export default async function VendasPage({ searchParams }) {
 
   const topClients = report ? [...report.byClient].sort((a, b) => b.net - a.net).slice(0, 25) : [];
   const topProducts = report ? [...report.byProduct].sort((a, b) => b.quantity - a.quantity).slice(0, 40) : [];
+  const sellers = report ? [...report.bySeller].sort((a, b) => b.net - a.net) : [];
   const ticket = report && report.totals.count ? report.totals.net / report.totals.count : 0;
 
   const branchesNote = allowedBranches === null ? null : `Você vê só as filiais liberadas para o seu usuário.`;
@@ -233,6 +236,14 @@ export default async function VendasPage({ searchParams }) {
             {(report?.clientOptions || []).map((c) => (
               <option key={c.code} value={c.code}>
                 {c.name}
+              </option>
+            ))}
+          </Select>
+          <Select id="seller" label="Vendedora" value={seller}>
+            <option value="">Todas as vendedoras</option>
+            {(report?.sellerOptions || []).map((v) => (
+              <option key={v.code} value={v.code}>
+                {v.name}
               </option>
             ))}
           </Select>
@@ -315,6 +326,48 @@ export default async function VendasPage({ searchParams }) {
                   />
                 </div>
               </div>
+
+              <section aria-labelledby="t-vendedoras" style={{ marginBottom: 32 }}>
+                <div className="section-title">
+                  <h2 id="t-vendedoras">Vendas por vendedora</h2>
+                  <span className="small muted">por valor líquido · {num(sellers.length)} vendedoras</span>
+                </div>
+                {report.sellerError ? (
+                  <div className="alert warn" role="status" style={{ marginBottom: 12 }}>
+                    <Icon name="erro" />
+                    <span>Nome das vendedoras indisponível agora ({report.sellerError}). Aparece o código no lugar.</span>
+                  </div>
+                ) : null}
+                <div className="table-wrap" style={{ maxHeight: 420 }}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Vendedora</th>
+                        <th className="num">Vendas</th>
+                        <th className="num">Peças</th>
+                        <th className="num">Ticket médio</th>
+                        <th className="num">Líquido</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sellers.map((v) => (
+                        <tr key={v.key} className={v.key === "-" ? "muted-row" : undefined}>
+                          <td>
+                            <span className="truncate" title={v.name}>
+                              {v.name}
+                            </span>
+                          </td>
+                          <td className="num">{num(v.count)}</td>
+                          <td className="num">{num(v.quantity)}</td>
+                          <td className="num">{money(v.count ? v.net / v.count : 0)}</td>
+                          <td className="num">{money(v.net)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {sellers.length === 0 ? <Empty text="Nenhuma venda nesses filtros." /> : null}
+                </div>
+              </section>
 
               <div className="tables">
                 <section aria-labelledby="t-clientes">

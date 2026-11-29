@@ -21,7 +21,7 @@ export const GET = exportRoute("exportar_excel", "xlsx", async ({ report }) => {
     { header: "Descrição", key: "description", width: 28 },
     { header: "Cor", key: "color", width: 14 },
     { header: "Tam.", key: "size", width: 8 },
-    { header: "Vendedor", key: "seller", width: 16 },
+    { header: "Vendedora", key: "seller", width: 24 },
     { header: "Qtde", key: "quantity", width: 10 },
     { header: "Bruto", key: "gross", width: 14 },
     { header: "Líquido", key: "net", width: 14 },
@@ -42,6 +42,19 @@ export const GET = exportRoute("exportar_excel", "xlsx", async ({ report }) => {
   [...report.byBranch].sort((a, b) => b.net - a.net).forEach((b) => sheetBranch.addRow(b));
   sheetBranch.getColumn("gross").numFmt = '"R$" #,##0.00';
   sheetBranch.getColumn("net").numFmt = '"R$" #,##0.00';
+
+  const sheetSeller = wb.addWorksheet("Por Vendedora");
+  sheetSeller.columns = [
+    { header: "Vendedora", key: "name", width: 28 },
+    { header: "Vendas", key: "count", width: 10 },
+    { header: "Qtde", key: "quantity", width: 10 },
+    { header: "Bruto", key: "gross", width: 16 },
+    { header: "Líquido", key: "net", width: 16 },
+  ];
+  sheetSeller.getRow(1).font = { bold: true };
+  [...report.bySeller].sort((a, b) => b.net - a.net).forEach((v) => sheetSeller.addRow(v));
+  sheetSeller.getColumn("gross").numFmt = '"R$" #,##0.00';
+  sheetSeller.getColumn("net").numFmt = '"R$" #,##0.00';
 
   const sheetFamily = wb.addWorksheet("Por Família");
   sheetFamily.columns = [
