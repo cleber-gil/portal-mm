@@ -48,8 +48,8 @@ export default function HistoryTable({ items, canEdit, limited }) {
         </div>
       ) : null}
       {limited ? <span className="small muted">Mostrando as 300 mais recentes. Use os filtros para refinar.</span> : null}
-      <div className="table-wrap" style={{ maxHeight: "none" }}>
-        <table>
+      <div className="table-wrap m-cards-wrap" style={{ maxHeight: "none" }}>
+        <table className="m-cards">
           <thead>
             <tr>
               <th>Quando</th>
@@ -65,17 +65,17 @@ export default function HistoryTable({ items, canEdit, limited }) {
           <tbody>
             {items.map((it) => (
               <tr key={it.id} style={it.undone ? { opacity: 0.55 } : undefined}>
-                <td className="mono small">{fmt.format(new Date(it.at))}</td>
-                <td>{it.user}</td>
-                <td>
+                <td className="mono small" data-label="Quando">{fmt.format(new Date(it.at))}</td>
+                <td data-label="Usuário">{it.user}</td>
+                <td className="m-head">
                   <a className="mono" translate="no" style={{ fontWeight: 500 }} href={`/cadastro/historico?ref=${encodeURIComponent(it.ref)}`}>
                     {it.ref}
                   </a>
                   {it.collection ? <span className="muted small"> · {it.collection}</span> : null}
                 </td>
-                <td className="text-2">{it.type}</td>
-                <td>{it.from ? <span className="chip">{it.from}</span> : <span className="chip missing">vazio</span>}</td>
-                <td>
+                <td className="text-2 m-full" data-label="Classificação">{it.type}</td>
+                <td data-label="Antes">{it.from ? <span className="chip">{it.from}</span> : <span className="chip missing">vazio</span>}</td>
+                <td data-label="Depois">
                   <span className="chip accent">{it.to}</span>
                   {!it.ok ? (
                     <span className="chip missing" style={{ marginLeft: 6 }} title={it.error || ""}>
@@ -83,12 +83,12 @@ export default function HistoryTable({ items, canEdit, limited }) {
                     </span>
                   ) : null}
                 </td>
-                <td className="small text-2">
+                <td className="small text-2 m-full" data-label="Origem">
                   {it.source}
                   {it.undone ? <div className="muted">desfeita por {it.undone}</div> : null}
                 </td>
                 {canEdit ? (
-                  <td style={{ textAlign: "right" }}>
+                  <td className="m-end" style={{ textAlign: "right" }}>
                     {it.ok && !it.isUndo && !it.undone ? (
                       <button
                         className="btn ghost"

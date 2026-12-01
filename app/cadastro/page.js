@@ -42,7 +42,7 @@ export default async function CadastroPage({ searchParams }) {
             {canEdit ? "" : " Seu acesso é só de consulta."}
           </p>
         </div>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row head-actions" style={{ gap: 8 }}>
           {canEdit ? (
             <Link href="/cadastro/importar" className="btn secondary">
               Importar famílias

@@ -371,3 +371,38 @@ tr:last-child td { border-bottom: none; }
 .nav a:hover { background: var(--pastel); color: var(--text); }
 .nav a.active { background: var(--solid); color: #fff; }
 .nav a:focus-visible { outline: 2px solid var(--solid); outline-offset: 2px; }
+
+/* ---------- celular: tabelas viram cartões (.m-cards), ações e filtros em largura total ---------- */
+.m-only { display: none; }
+@media (max-width: 760px) {
+  .m-only { display: inline-flex; }
+  .head-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .head-actions .btn { justify-content: center; padding: 10px 12px; font-size: 13px; }
+  .m-fill > .field { flex: 1 1 140px; min-width: 0; }
+  .m-fill > .field input, .m-fill > .field select { width: 100%; }
+  .m-fill > .btn { flex: 1 1 auto; justify-content: center; }
+  .nav { width: 100%; }
+  .nav a { flex: 1; text-align: center; }
+
+  .table-wrap.m-cards-wrap { overflow: visible; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+  table.m-cards, table.m-cards tbody { display: block; }
+  table.m-cards thead { display: none; }
+  table.m-cards tr {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 14px 16px; margin-bottom: 10px;
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  }
+  table.m-cards td {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 0; border: 0;
+    white-space: normal; position: static !important; box-shadow: none !important; background: transparent !important;
+  }
+  table.m-cards td[data-label]::before { content: attr(data-label); font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  table.m-cards td.m-head { grid-column: 1 / -1; order: -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; padding-right: 36px; }
+  table.m-cards td.m-full { grid-column: 1 / -1; }
+  table.m-cards td.m-check { position: absolute !important; top: 14px; right: 14px; left: auto; }
+  table.m-cards td.m-end { grid-column: 1 / -1; align-items: stretch; }
+  table.m-cards td.m-end .btn { justify-content: center; width: 100%; }
+  table.m-cards td:empty { display: none; }
+  table.m-cards .truncate { max-width: 100%; white-space: normal; }
+  table.m-cards tr.selected { background: var(--accent-soft); border-color: var(--accent-2); }
+  table.m-cards tbody tr:hover td { background: transparent; }
+}
