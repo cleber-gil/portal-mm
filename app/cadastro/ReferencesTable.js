@@ -77,6 +77,7 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
         body: JSON.stringify({
           typeCode: Number(bulkType),
           valueCode: bulkValue,
+          collection: collection.code,
           references: chosen.map((r) => ({ referenceId: r.referenceId, code: r.code })),
         }),
       });
@@ -214,6 +215,16 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
                   <span className="mono" translate="no" style={{ fontWeight: 500 }}>
                     {r.code}
                   </span>
+                  <a
+                    href={`/cadastro/historico?ref=${encodeURIComponent(r.code)}`}
+                    onClick={(e) => e.stopPropagation()}
+                    title={`Histórico de ${r.code}`}
+                    aria-label={`Histórico de ${r.code}`}
+                    className="muted"
+                    style={{ marginLeft: 6, verticalAlign: "middle", display: "inline-flex" }}
+                  >
+                    <Icon name="historico" size={14} />
+                  </a>
                   {!r.active ? (
                     <span className="chip missing" style={{ marginLeft: 8 }}>
                       inativo

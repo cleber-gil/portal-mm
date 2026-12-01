@@ -48,6 +48,10 @@ export default async function CadastroPage({ searchParams }) {
               Importar famílias
             </Link>
           ) : null}
+          <Link href="/cadastro/historico" className="btn secondary">
+            <Icon name="historico" size={16} />
+            Histórico
+          </Link>
           <Link href="/cadastro/classificacoes" className="btn secondary">
             <Icon name="tag" size={16} />
             Famílias e classificações

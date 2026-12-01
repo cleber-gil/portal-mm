@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { currentUser, canAccess } from "@/lib/core/auth";
 import { audit } from "@/lib/core/db";
-import { buildPlan, applyPlan } from "@/lib/cadastro/familyImport";
+import { buildPlan, applyPlan, FAMILY_TYPE } from "@/lib/cadastro/familyImport";
+import { recordChanges } from "@/lib/cadastro/history";
+import { invalidate } from "@/lib/totvs/products";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -16,10 +18,26 @@ export async function POST(request) {
   const { text, apply } = await request.json().catch(() => ({}));
   if (!text || String(text).length > 500_000) return NextResponse.json({ error: "Cole as linhas da planilha." }, { status: 400 });
   try {
+    if (apply) invalidate("refs:"); // "antes" fresco do TOTVS para o histórico
     const plan = await buildPlan(text);
     if (!apply) return NextResponse.json(plan);
     const results = await applyPlan(plan);
     const failed = results.filter((r) => !r.ok);
+    await recordChanges(
+      user,
+      "importacao",
+      results.map((r) => ({
+        referenceId: r.referenceId,
+        referenceCode: r.totvsCode || r.code,
+        collectionCode: r.collectionCode,
+        typeCode: FAMILY_TYPE,
+        from: r.currentCode ? { code: r.currentCode, name: r.current } : null,
+        fromMixed: r.currentMixed,
+        to: { code: r.familyCode, name: r.family },
+        ok: r.ok,
+        error: r.error,
+      }))
+    );
     await audit(user.id, "cadastro", "importar_familias", {
       collections: plan.collections,
       newValues: plan.newValues,
