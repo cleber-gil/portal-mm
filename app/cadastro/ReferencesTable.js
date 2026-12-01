@@ -128,7 +128,7 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
         </div>
       </div>
 
-      <div className="row">
+      <div className="row m-fill">
         <label className="field" style={{ flex: "1 1 260px" }}>
           <span>Buscar referência ou nome</span>
           <input
@@ -166,6 +166,12 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
         <span className="small muted mono" style={{ paddingBottom: 10 }}>
           <span aria-live="polite">{filtered.length} exibidas</span>
         </span>
+        {canEdit && filtered.length ? (
+          <label className="m-only small" style={{ alignItems: "center", gap: 8, paddingBottom: 10 }}>
+            <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+            Selecionar exibidas
+          </label>
+        ) : null}
       </div>
 
       {msg ? (
@@ -175,8 +181,8 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
         </div>
       ) : null}
 
-      <div className="table-wrap">
-        <table>
+      <div className="table-wrap m-cards-wrap">
+        <table className="m-cards">
           <thead>
             <tr>
               {canEdit ? (
@@ -202,7 +208,7 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
                 style={canEdit ? { cursor: "pointer" } : undefined}
               >
                 {canEdit ? (
-                  <td>
+                  <td className="m-check">
                     <input
                       type="checkbox"
                       checked={selected.has(r.referenceId)}
@@ -211,7 +217,7 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
                     />
                   </td>
                 ) : null}
-                <td>
+                <td className="m-head">
                   <span className="mono" translate="no" style={{ fontWeight: 500 }}>
                     {r.code}
                   </span>
@@ -231,7 +237,7 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
                     </span>
                   ) : null}
                 </td>
-                <td className="text-2">
+                <td className="text-2 m-full">
                   <span className="truncate" title={r.name}>
                     {r.name}
                   </span>
@@ -240,7 +246,7 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
                   const c = r.classifications[t.code];
                   const mixed = r.mixed.includes(t.code);
                   return (
-                    <td key={t.code}>
+                    <td key={t.code} data-label={t.name}>
                       {c ? (
                         <span
                           className={`chip${mixed ? " missing" : t.code === 104 ? " accent" : ""}`}
@@ -254,10 +260,10 @@ export default function ReferencesTable({ collection, refs: initialRefs, types, 
                     </td>
                   );
                 })}
-                <td className="mono muted" title={r.colors.join(", ")}>
+                <td className="mono muted" data-label="Cores" title={r.colors.join(", ")}>
                   {r.colors.length}
                 </td>
-                <td className="mono muted small">{r.sizes.join(" ")}</td>
+                <td className="mono muted small" data-label="Tamanhos">{r.sizes.join(" ")}</td>
               </tr>
             ))}
           </tbody>
