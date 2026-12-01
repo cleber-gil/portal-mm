@@ -24,6 +24,8 @@ import {
   House,
   Eye,
   EyeSlash,
+  ClockCounterClockwise,
+  ArrowCounterClockwise,
 } from "@phosphor-icons/react";
 
 const WEIGHT = "regular";
@@ -52,6 +54,8 @@ export function Icon({ name, size = 18, ...rest }) {
     inicio: House,
     ver: Eye,
     ocultar: EyeSlash,
+    historico: ClockCounterClockwise,
+    desfazer: ArrowCounterClockwise,
   };
   const C = map[name];
   return C ? <C size={size} weight={WEIGHT} aria-hidden="true" {...rest} /> : null;
