@@ -57,3 +57,28 @@
   .vendas .bar { grid-template-columns: minmax(0, 110px) minmax(0, 1fr) 72px; }
 }
 @media (hover: none) { .vendas .charts > *:hover { transform: none; } }
+
+/* aba Por notas fiscais: mais filtros e mais indicadores que o painel analítico */
+.vendas .seg-row { justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.vendas .seg-row .seg { margin-bottom: 0; }
+.vendas .filters.notas-filters { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.vendas .filter-actions {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  padding-top: 12px; border-top: 1px solid var(--line, #e4e7ec);
+}
+.vendas .filter-actions .check { margin-right: auto; display: inline-flex; align-items: center; gap: 8px; }
+.vendas .metrics.kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.vendas .metrics.kpis .metric.primary { grid-column: span 2; }
+.vendas .metrics.kpis .metric .value { font-size: 24px; white-space: nowrap; }
+.vendas .metrics.kpis .metric.primary .value { font-size: 34px; }
+@media (max-width: 760px) {
+  .vendas .seg-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  .vendas .seg-row .seg { width: 100%; }
+  .vendas .seg-row .seg a { flex: 1 0 auto; text-align: center; }
+  .vendas .filters.notas-filters { grid-template-columns: 1fr 1fr; }
+  .vendas .filter-actions .check { flex: 1 1 100%; }
+  .vendas .filter-actions .btn { flex: 1 1 auto; }
+  .vendas .metrics.kpis { grid-template-columns: 1fr 1fr; }
+  .vendas .metrics.kpis .metric.primary { grid-column: 1 / -1; }
+  .vendas .metrics.kpis .metric .value { font-size: clamp(18px, 5.6vw, 24px); }
+}
