@@ -406,3 +406,18 @@ tr:last-child td { border-bottom: none; }
   table.m-cards tr.selected { background: var(--accent-soft); border-color: var(--accent-2); }
   table.m-cards tbody tr:hover td { background: transparent; }
 }
+
+/* abas e atalhos compactos (grupo segmentado, rola na horizontal no celular) */
+.seg {
+  display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 14px; max-width: 100%;
+  overflow-x: auto; scrollbar-width: none;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+}
+.seg::-webkit-scrollbar { display: none; }
+.seg a {
+  flex: 0 0 auto; padding: 5px 12px; border-radius: 7px; white-space: nowrap;
+  font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--text-2); text-decoration: none;
+}
+.seg a:hover { color: var(--text); background: var(--surface); }
+.seg a[aria-current="page"], .seg a.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+.seg-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }

@@ -8,14 +8,9 @@ export default function ConfigTabs({ user, active }) {
     { id: "senha", href: "/configuracoes/senha", label: "Minha senha" },
   ];
   return (
-    <nav aria-label="Configurações" className="row" style={{ gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
+    <nav aria-label="Configurações" className="seg">
       {tabs.map((t) => (
-        <Link
-          key={t.id}
-          href={t.href}
-          className={`btn ${t.id === active ? "" : "secondary"}`}
-          aria-current={t.id === active ? "page" : undefined}
-        >
+        <Link key={t.id} href={t.href} aria-current={t.id === active ? "page" : undefined}>
           {t.label}
         </Link>
       ))}
