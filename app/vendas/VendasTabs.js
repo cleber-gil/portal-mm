@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function VendasTabs({ user, active, query = "" }) {
   const q = query ? `?${query}` : "";
   const tabs = [
-    { id: "notas", href: `/vendas/notas${q}`, label: "Por notas fiscais" },
+    { id: "notas", href: `/vendas/notas${q}`, label: "Por notas fiscais", short: "Notas" },
     { id: "analitico", href: `/vendas${q}`, label: "Analítico" },
     { id: "metas", href: "/vendas/metas", label: "Metas" },
     ...(user.role === "admin"
@@ -17,8 +17,15 @@ export default function VendasTabs({ user, active, query = "" }) {
   return (
     <nav aria-label="Abas do Painel de Vendas" className="seg">
       {tabs.map((t) => (
-        <Link key={t.id} href={t.href} aria-current={t.id === active ? "page" : undefined}>
-          {t.label}
+        <Link key={t.id} href={t.href} aria-current={t.id === active ? "page" : undefined} aria-label={t.label}>
+          {t.short ? (
+            <>
+              <span className="m-hide">{t.label}</span>
+              <span className="m-only">{t.short}</span>
+            </>
+          ) : (
+            t.label
+          )}
         </Link>
       ))}
     </nav>
