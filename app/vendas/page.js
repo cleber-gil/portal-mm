@@ -4,6 +4,7 @@ import { Icon } from "../_components/icons";
 import { getReport, defaultDates, SCOPES } from "@/lib/sales/report";
 import { requireModule } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
+import VendasTabs from "./VendasTabs";
 import "./vendas.css";
 
 export const dynamic = "force-dynamic";
@@ -189,6 +190,8 @@ export default async function VendasPage({ searchParams }) {
             </a>
           </nav>
         </header>
+
+        <VendasTabs user={user} active="analitico" query={new URLSearchParams({ start, end }).toString()} />
 
         <MobileCollapse summary={`${branchLabel} · ${day(start)} a ${day(end)}`}>
         <form className="filters" method="get" aria-label="Filtros">

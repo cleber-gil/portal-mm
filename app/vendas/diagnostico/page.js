@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/core/auth";
 import { defaultDates } from "@/lib/sales/report";
 import { diagnoseSales } from "@/lib/sales/diagnostics";
 import { BRANCHES } from "@/lib/config/branches";
+import VendasTabs from "../VendasTabs";
 import "../vendas.css";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,8 @@ export default async function DiagnosticoPage({ searchParams }) {
             <p>Tudo o que o TOTVS devolve no período, separado pelo que o painel conta hoje e pelo que fica de fora.</p>
           </div>
         </header>
+
+        <VendasTabs user={user} active="diagnostico" query={new URLSearchParams({ start, end }).toString()} />
 
         <form className="filters" method="get" aria-label="Filtros">
           <div className="field">
