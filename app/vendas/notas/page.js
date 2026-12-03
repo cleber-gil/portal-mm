@@ -1,6 +1,7 @@
 import Shell from "../../_components/Shell";
 import { Icon } from "../../_components/icons";
 import VendasTabs from "../VendasTabs";
+import MobileCollapse from "../../_components/MobileCollapse";
 import { requireModule } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
 import { getInvoiceReport } from "@/lib/sales/invoiceReport";
@@ -86,8 +87,8 @@ function SimpleTable({ title, note, cols, rows, href }) {
         <h2>{title}</h2>
         {note ? <span className="small muted">{note}</span> : null}
       </div>
-      <div className="table-wrap" style={{ maxHeight: 420 }}>
-        <table>
+      <div className="table-wrap m-cards-wrap" style={{ maxHeight: 420 }}>
+        <table className="m-cards">
           <thead>
             <tr>
               {cols.map(([label, , isNum]) => (
@@ -103,7 +104,11 @@ function SimpleTable({ title, note, cols, rows, href }) {
               return (
                 <tr key={`${x.k}-${i}`}>
                   {cols.map(([label, fn, isNum], c) => (
-                    <td key={label} className={isNum ? "num" : undefined}>
+                    <td
+                      key={label}
+                      className={[isNum ? "num" : "", c === 0 ? "m-head" : ""].filter(Boolean).join(" ") || undefined}
+                      data-label={c === 0 ? undefined : label}
+                    >
                       {c === 0 && link ? <a href={link}>{fn(x)}</a> : fn(x)}
                     </td>
                   ))}
@@ -156,10 +161,13 @@ export default async function NotasPage({ searchParams }) {
       )
     ).toString();
   const t = r?.total;
+  const activeFilters = [loja, vend, op, pag, uf, cid, cli, prod].filter(Boolean).length;
+  const lojaName = loja ? r?.branches?.find((b) => String(b.code) === String(loja))?.name || loja : "Todas as lojas";
+  const filterSummary = `${br(start).slice(0, 5)}–${br(end).slice(0, 5)} · ${lojaName}${activeFilters > (loja ? 1 : 0) ? ` · +${activeFilters - (loja ? 1 : 0)} filtro(s)` : ""}`;
 
   return (
     <Shell user={user} active="vendas">
-      <div className="vendas">
+      <div className="vendas notas">
         <header className="head">
           <div>
             <div className="eyebrow">
@@ -188,6 +196,7 @@ export default async function NotasPage({ searchParams }) {
           </nav>
         </div>
 
+        <MobileCollapse summary={filterSummary}>
         <form className="filters notas-filters" method="get" aria-label="Filtros">
           <div className="field">
             <label htmlFor="start">De</label>
@@ -288,6 +297,7 @@ export default async function NotasPage({ searchParams }) {
             </button>
           </div>
         </form>
+        </MobileCollapse>
 
         {errorMsg ? (
           <div className="alert error" role="alert">
@@ -355,8 +365,8 @@ export default async function NotasPage({ searchParams }) {
                   Nomes das vendedoras indisponíveis agora ({r.namesError}). Aparece o documento no lugar.
                 </div>
               ) : null}
-              <div className="table-wrap" style={{ maxHeight: 520 }}>
-                <table>
+              <div className="table-wrap m-cards-wrap" style={{ maxHeight: 520 }}>
+                <table className="m-cards">
                   <thead>
                     <tr>
                       <th className="num">#</th>
@@ -382,23 +392,25 @@ export default async function NotasPage({ searchParams }) {
                   <tbody>
                     {r.ranking.map((s, i) => (
                       <tr key={s.k} className={s.k === "-" || s.company ? "muted-row" : undefined}>
-                        <td className="num">{i + 1}</td>
-                        <td>
+                        <td className="num m-hide">{i + 1}</td>
+                        <td className="m-head">
+                          <span className="m-only muted">{i + 1}.</span>
                           <a href={`/vendas/notas?${keep({ vend: s.k === vend ? "" : s.k })}`}>
                             {s.company ? "🏢 " : ""}
                             {s.name}
                           </a>
                         </td>
-                        <td>{s.branch}</td>
-                        <td className="num">{money0(s.liq)}</td>
+                        <td data-label="Loja">{s.branch}</td>
+                        <td className="num" data-label="Líquido">{money0(s.liq)}</td>
                         {r.hasGoals ? (
                           <>
-                            <td className="num">{s.meta ? money0(s.meta) : "–"}</td>
-                            <td className="num">{s.meta ? <GoalBar pct={s.pctMeta} /> : "–"}</td>
-                            <td className="num">{s.meta ? (s.falta ? money0(s.falta) : "✓") : "–"}</td>
+                            <td className="num" data-label="Meta">{s.meta ? money0(s.meta) : "–"}</td>
+                            <td className="num" data-label="% meta">{s.meta ? <GoalBar pct={s.pctMeta} /> : "–"}</td>
+                            <td className="num" data-label="Falta">{s.meta ? (s.falta ? money0(s.falta) : "✓") : "–"}</td>
                             {r.projectable ? (
                               <td
                                 className="num"
+                                data-label="Projeção"
                                 style={{ color: s.projPct == null ? undefined : s.projPct >= 1 ? "var(--ok, #067647)" : "var(--danger, #b42318)" }}
                               >
                                 {s.projPct == null ? "–" : PCT.format(s.projPct)}
@@ -406,12 +418,12 @@ export default async function NotasPage({ searchParams }) {
                             ) : null}
                           </>
                         ) : null}
-                        <td className="num">{r.rankingTotal ? PCT.format(s.liq / r.rankingTotal) : "–"}</td>
-                        <td className="num">{num(s.vendas)}</td>
-                        <td className="num">{money0(s.ticket)}</td>
-                        <td className="num" style={{ color: s.dev ? "var(--danger, #b42318)" : undefined }}>{s.dev ? money0(-s.dev) : "–"}</td>
-                        <td className="num">{num(s.clientes)}</td>
-                        <td className="num">{num(s.pecas)}</td>
+                        <td className="num" data-label="% total">{r.rankingTotal ? PCT.format(s.liq / r.rankingTotal) : "–"}</td>
+                        <td className="num" data-label="Vendas">{num(s.vendas)}</td>
+                        <td className="num" data-label="Ticket">{money0(s.ticket)}</td>
+                        <td className="num" data-label="Devol." style={{ color: s.dev ? "var(--danger, #b42318)" : undefined }}>{s.dev ? money0(-s.dev) : "–"}</td>
+                        <td className="num" data-label="Clientes">{num(s.clientes)}</td>
+                        <td className="num" data-label="Peças">{num(s.pecas)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -489,8 +501,8 @@ export default async function NotasPage({ searchParams }) {
                   venda: {r.config.opsVenda.join(", ")} · devolução: {r.config.opsDevolucao.join(", ") || "nenhuma"}
                 </span>
               </div>
-              <div className="table-wrap">
-                <table>
+              <div className="table-wrap m-cards-wrap">
+                <table className="m-cards">
                   <thead>
                     <tr>
                       <th>Tipo</th>
@@ -502,13 +514,13 @@ export default async function NotasPage({ searchParams }) {
                   <tbody>
                     {r.byOperation.map((o) => (
                       <tr key={o.k}>
-                        <td>{o.type}</td>
-                        <td>
+                        <td data-label="Tipo">{o.type}</td>
+                        <td className="m-head">
                           {o.code}
                           {o.name ? ` · ${o.name}` : ""}
                         </td>
-                        <td className="num">{num(o.notas)}</td>
-                        <td className="num" style={{ color: o.type === "Devolução" ? "var(--danger, #b42318)" : undefined }}>
+                        <td className="num" data-label="Notas">{num(o.notas)}</td>
+                        <td className="num" data-label="Valor" style={{ color: o.type === "Devolução" ? "var(--danger, #b42318)" : undefined }}>
                           {o.type === "Devolução" ? money0(-o.dev) : money0(o.bruto)}
                         </td>
                       </tr>
