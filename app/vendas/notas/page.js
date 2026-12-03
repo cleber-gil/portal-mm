@@ -188,7 +188,7 @@ export default async function NotasPage({ searchParams }) {
           </nav>
         </div>
 
-        <form className="filters" method="get" aria-label="Filtros">
+        <form className="filters notas-filters" method="get" aria-label="Filtros">
           <div className="field">
             <label htmlFor="start">De</label>
             <input type="date" id="start" name="start" defaultValue={start} />
@@ -273,18 +273,20 @@ export default async function NotasPage({ searchParams }) {
             <label htmlFor="prod">Produto</label>
             <input id="prod" name="prod" defaultValue={prod} placeholder="referência ou nome" autoComplete="off" />
           </div>
-          <label className="check" style={{ alignSelf: "end", paddingBottom: 10 }}>
-            <input type="checkbox" name="empresa" value="1" defaultChecked={showCompany} /> Mostrar sem vendedora / CNPJ da empresa no ranking
-          </label>
-          <button className="btn" type="submit">
-            <Icon name="filtro" /> Carregar
-          </button>
-          <a className="btn ghost" href={`/vendas/notas?${new URLSearchParams({ start, end }).toString()}`}>
-            Limpar filtros
-          </a>
-          <a className="btn secondary" href={`/api/vendas/notas/excel?${keep({})}`}>
-            <Icon name="excel" /> Exportar Excel
-          </a>
+          <div className="filter-actions">
+            <label className="check">
+              <input type="checkbox" name="empresa" value="1" defaultChecked={showCompany} /> Mostrar no ranking vendas sem vendedora / no CNPJ da empresa
+            </label>
+            <a className="btn ghost" href={`/vendas/notas?${new URLSearchParams({ start, end }).toString()}`}>
+              Limpar filtros
+            </a>
+            <a className="btn secondary" href={`/api/vendas/notas/excel?${keep({})}`}>
+              <Icon name="excel" /> Exportar Excel
+            </a>
+            <button className="btn" type="submit">
+              <Icon name="filtro" /> Carregar
+            </button>
+          </div>
         </form>
 
         {errorMsg ? (
@@ -303,7 +305,7 @@ export default async function NotasPage({ searchParams }) {
               </p>
             ) : null}
 
-            <section className="metrics" aria-label="Resumo do período" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
+            <section className="metrics kpis" aria-label="Resumo do período">
               <div className="metric primary">
                 <div className="value">{money0(t.liq)}</div>
                 <div className="label">Venda líquida</div>
