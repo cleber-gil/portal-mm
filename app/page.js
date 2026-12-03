@@ -6,7 +6,7 @@ import { HeroGauge, DayBars, HalfGauge, DotColumns, MonthDial, StoreCompass } fr
 import { logoutAction } from "./actions";
 import { requireUser, canAccess } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
-import { MODULES, LEVELS } from "@/lib/config/modules";
+import { MODULES, PERMS } from "@/lib/config/modules";
 import { getMonthSales, getStockSnapshot, monthInfo } from "@/lib/home/data";
 import "./home.css";
 
@@ -245,7 +245,7 @@ export default async function Home({ searchParams }) {
               )
             )}
             {manager ? (
-              <Link href="/admin/usuarios">
+              <Link href="/configuracoes/usuarios">
                 <Icon name="usuarios" size={15} /> {user.role === "admin" ? "Usuários" : "Equipe"}
               </Link>
             ) : null}
@@ -308,7 +308,7 @@ export default async function Home({ searchParams }) {
                   allowed.map((m) => (
                     <a key={m.id} href={m.href} {...(m.type === "external" ? { target: "_blank", rel: "noreferrer" } : {})} className="mod">
                       <span className="icon"><Icon name={m.id} size={18} /></span>
-                      <span><b>{m.name}</b><br /><span className="small muted">{LEVELS.find((l) => l.id === user.modules[m.id])?.name}</span></span>
+                      <span><b>{m.name}</b><br /><span className="small muted">{PERMS.filter((p) => user.perms[m.id]?.[p.id]).map((p) => p.name).join(" · ")}</span></span>
                     </a>
                   ))
                 )}

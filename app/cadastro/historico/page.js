@@ -30,7 +30,7 @@ const fmtDay = (d) => d.split("-").reverse().join("/");
 
 export default async function HistoricoPage({ searchParams }) {
   const user = await requireModule("cadastro", "view");
-  const canEdit = canAccess(user, "cadastro", "edit");
+  const canEdit = canAccess(user, "cadastro", "delete"); // desfazer = Deleção
   const sp = new URLSearchParams(
     Object.entries(searchParams || {}).filter(([, v]) => typeof v === "string"),
   );

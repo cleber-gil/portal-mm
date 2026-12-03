@@ -11,8 +11,8 @@ export const maxDuration = 60;
 export async function POST(request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "não autenticado" }, { status: 401 });
-  if (!canAccess(user, "cadastro", "edit")) {
-    return NextResponse.json({ error: "Seu usuário só tem acesso de consulta neste módulo." }, { status: 403 });
+  if (!canAccess(user, "cadastro", "delete")) {
+    return NextResponse.json({ error: "Seu usuário não tem permissão de Deleção (desfazer) neste módulo." }, { status: 403 });
   }
   const { id } = await request.json().catch(() => ({}));
   const change = await getChange(id);

@@ -13,17 +13,15 @@ function Submit({ label }) {
   );
 }
 
-const RANK = { view: 1, edit: 2 };
-
 // formulário de criar/editar usuário; só oferece o que o ator pode conceder
-export default function UserForm({ action, actor, modules, levels, branches, roles, managers, user, submitLabel }) {
+export default function UserForm({ action, actor, modules, perms, branches, roles, managers, user, submitLabel }) {
   const [state, formAction] = useFormState(action, null);
   const editing = !!user;
   const actorIsAdmin = actor.role === "admin";
   const [role, setRole] = useState(user?.role || "usuario");
   const [allBranches, setAllBranches] = useState(!!user?.all_branches);
   const actorSeesAll = actorIsAdmin || actor.all_branches;
-  const grantableModules = modules.filter((m) => actorIsAdmin || actor.modules[m.id]);
+  const grantableModules = modules.filter((m) => actorIsAdmin || actor.perms?.[m.id]);
   const grantableBranches = actorSeesAll ? branches : branches.filter((b) => actor.branches.includes(b.code));
   const isTargetAdmin = role === "admin";
 
@@ -63,7 +61,11 @@ export default function UserForm({ action, actor, modules, levels, branches, rol
         <label className="field" style={{ flex: "1 1 180px" }}>
           <span>{editing ? "Nova senha" : "Senha inicial"}</span>
           <PasswordInput name="password" autoComplete="new-password" required={!editing} minLength={8} />
-          <span className="help">{editing ? "Deixe vazio para manter a atual." : "Mínimo de 8 caracteres."}</span>
+          <span className="help">
+            {editing
+              ? "Deixe vazio para manter a atual. Se preencher, o usuário troca no próximo acesso."
+              : "Mínimo de 8 caracteres. O usuário troca no primeiro acesso."}
+          </span>
         </label>
       </div>
 
@@ -166,47 +168,36 @@ export default function UserForm({ action, actor, modules, levels, branches, rol
                 <thead>
                   <tr>
                     <th>Módulo</th>
-                    <th>Sem acesso</th>
-                    {levels.map((l) => (
-                      <th key={l.id}>{l.name}</th>
+                    {perms.map((p) => (
+                      <th key={p.id} title={p.help}>
+                        {p.name}
+                      </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {grantableModules.map((m) => {
-                    const current = user?.modules?.[m.id] || "";
-                    const cap = actorIsAdmin ? 2 : RANK[actor.modules[m.id]] || 0;
+                    const current = user?.perms?.[m.id] || {};
+                    const own = actorIsAdmin ? null : actor.perms?.[m.id] || {};
                     return (
                       <tr key={m.id}>
                         <td>
                           {m.name}
                           {m.type === "external" ? <span className="muted small"> (atalho)</span> : null}
                         </td>
-                        <td>
-                          <label className="radio-cell">
-                            <input
-                              type="radio"
-                              name={`mod_${m.id}`}
-                              value=""
-                              defaultChecked={current === ""}
-                              aria-label={`${m.name}: sem acesso`}
-                            />
-                          </label>
-                        </td>
-                        {levels.map((l) => (
-                          <td key={l.id}>
-                            {RANK[l.id] <= cap ? (
+                        {perms.map((p) => (
+                          <td key={p.id}>
+                            {!own || own[p.id] ? (
                               <label className="radio-cell">
                                 <input
-                                  type="radio"
-                                  name={`mod_${m.id}`}
-                                  value={l.id}
-                                  defaultChecked={current === l.id}
-                                  aria-label={`${m.name}: ${l.name}`}
+                                  type="checkbox"
+                                  name={`perm_${m.id}_${p.id}`}
+                                  defaultChecked={!!current[p.id]}
+                                  aria-label={`${m.name}: ${p.name}`}
                                 />
                               </label>
                             ) : (
-                              <span className="muted small">—</span>
+                              <span className="muted small" title="Você não tem essa permissão">—</span>
                             )}
                           </td>
                         ))}
@@ -216,6 +207,9 @@ export default function UserForm({ action, actor, modules, levels, branches, rol
                 </tbody>
               </table>
             </div>
+            <p className="help small" style={{ marginTop: 6 }}>
+              Gravação, Edição ou Deleção já incluem Leitura. Sem nenhuma marcada, o módulo fica sem acesso.
+            </p>
           </div>
         </>
       )}

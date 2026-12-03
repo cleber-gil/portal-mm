@@ -26,6 +26,7 @@ import {
   EyeSlash,
   ClockCounterClockwise,
   ArrowCounterClockwise,
+  GearSix,
 } from "@phosphor-icons/react";
 
 const WEIGHT = "regular";
@@ -36,6 +37,7 @@ export function Icon({ name, size = 18, ...rest }) {
     vendas: ChartLineUp,
     estoque: Warehouse,
     usuarios: UsersThree,
+    config: GearSix,
     sair: SignOut,
     externo: ArrowUpRight,
     voltar: ArrowLeft,

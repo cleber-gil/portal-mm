@@ -17,7 +17,9 @@ function cleanName(s) {
 
 export async function saveValueAction(_prev, formData) {
   const user = await currentUser();
-  if (!user || !canAccess(user, "cadastro", "edit")) return { error: "Sem permissão de edição." };
+  if (!user || !(canAccess(user, "cadastro", "create") || canAccess(user, "cadastro", "edit"))) {
+    return { error: "Sem permissão de gravação/edição." };
+  }
 
   const typeCode = Number(formData.get("typeCode"));
   let code = String(formData.get("code") || "").trim().toUpperCase();
@@ -29,6 +31,8 @@ export async function saveValueAction(_prev, formData) {
   const values = await listClassificationValues();
   const list = values[typeCode] || [];
   const isNew = !code;
+  if (isNew && !canAccess(user, "cadastro", "create")) return { error: "Sem permissão de gravação (criar)." };
+  if (!isNew && !canAccess(user, "cadastro", "edit")) return { error: "Sem permissão de edição (renomear)." };
   if (isNew) {
     if (list.some((v) => cleanName(v.name) === name)) return { error: `"${name}" já existe nesse tipo.` };
     // próximo código numérico, com a mesma largura dos existentes (ex.: "05")

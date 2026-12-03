@@ -40,8 +40,6 @@ const SHORT = { cadastro: "Cadastro", vendas: "Vendas", estoque: "Estoque", crm:
 // navegação única: trilho lateral no computador, barra inferior com rótulos no celular
 export function RailNav({ user, active, className = "" }) {
   const allowed = MODULES.filter((m) => user.modules[m.id]);
-  const manager = user.role === "admin" || user.role === "gestor";
-  const teamLabel = user.role === "admin" ? "Usuários" : "Minha equipe";
   return (
     <aside className={`rail ${className}`} aria-label="Navegação">
       <Link href="/" className="brand" aria-label="Início" translate="no">
@@ -52,7 +50,7 @@ export function RailNav({ user, active, className = "" }) {
         {allowed.map((m) => (
           <RailItem key={m.id} href={m.href} label={m.name} short={SHORT[m.id]} icon={m.id} active={active === m.id} external={m.type === "external"} />
         ))}
-        {manager ? <RailItem href="/admin/usuarios" label={teamLabel} short={user.role === "admin" ? "Usuários" : "Equipe"} icon="usuarios" active={active === "admin"} /> : null}
+        <RailItem href="/configuracoes" label="Configurações" short="Config." icon="config" active={active === "config"} />
       </nav>
       <span className="spacer" />
       <form action={logoutAction}>
@@ -69,7 +67,6 @@ export function RailNav({ user, active, className = "" }) {
 // casca das páginas logadas: navegação + área principal
 export default function Shell({ user, active, children }) {
   const current = MODULES.find((m) => m.id === active);
-  const teamLabel = user.role === "admin" ? "Usuários" : "Minha equipe";
   return (
     <div className="app">
       <a href="#conteudo" className="skip-link">
@@ -80,10 +77,10 @@ export default function Shell({ user, active, children }) {
         <header className="appbar">
           <div className="crumb">
             <span>Portal MM</span>
-            {current || active === "admin" ? (
+            {current || active === "config" ? (
               <>
                 <span aria-hidden="true">/</span>
-                <b>{current ? current.name : teamLabel}</b>
+                <b>{current ? current.name : "Configurações"}</b>
               </>
             ) : null}
           </div>

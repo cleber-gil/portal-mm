@@ -10,6 +10,7 @@ export const metadata = { title: "Famílias e classificações" };
 
 export default async function ClassificacoesPage({ searchParams }) {
   const user = await requireModule("cadastro", "view");
+  const canCreate = canAccess(user, "cadastro", "create");
   const canEdit = canAccess(user, "cadastro", "edit");
   const typeCode = Number(searchParams?.tipo || 104);
   const type = CLASSIFICATION_TYPES.find((t) => t.code === typeCode) || CLASSIFICATION_TYPES[4];
@@ -47,7 +48,7 @@ export default async function ClassificacoesPage({ searchParams }) {
 
         {error ? <div className="alert error">{error}</div> : null}
 
-        {canEdit ? (
+        {canCreate ? (
           <div className="panel stack">
             <h2>Novo valor em {type.name}</h2>
             <ValueForm typeCode={type.code} />
