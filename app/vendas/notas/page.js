@@ -160,19 +160,20 @@ export default async function NotasPage({ searchParams }) {
           </div>
         </header>
 
-        <VendasTabs user={user} active="notas" query={new URLSearchParams({ start, end }).toString()} />
-
-        <nav className="row" aria-label="Períodos rápidos" style={{ gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-          {periods.map((p) => (
-            <a
-              key={p.id}
-              href={`/vendas/notas?${keep({ start: p.start, end: p.end })}`}
-              className={`btn ${p.start === start && p.end === end ? "" : "secondary"}`}
-            >
-              {p.label}
-            </a>
-          ))}
-        </nav>
+        <div className="seg-row">
+          <VendasTabs user={user} active="notas" query={new URLSearchParams({ start, end }).toString()} />
+          <nav className="seg" aria-label="Períodos rápidos">
+            {periods.map((p) => (
+              <a
+                key={p.id}
+                href={`/vendas/notas?${keep({ start: p.start, end: p.end })}`}
+                aria-current={p.start === start && p.end === end ? "page" : undefined}
+              >
+                {p.label}
+              </a>
+            ))}
+          </nav>
+        </div>
 
         <form className="filters" method="get" aria-label="Filtros">
           <div className="field">
