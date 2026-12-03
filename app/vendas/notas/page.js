@@ -66,6 +66,49 @@ function Bars({ title, rows, labelKey = "name", emptyText }) {
   );
 }
 
+function SimpleTable({ title, note, cols, rows, href }) {
+  return (
+    <section>
+      <div className="section-title">
+        <h2>{title}</h2>
+        {note ? <span className="small muted">{note}</span> : null}
+      </div>
+      <div className="table-wrap" style={{ maxHeight: 420 }}>
+        <table>
+          <thead>
+            <tr>
+              {cols.map(([label, , isNum]) => (
+                <th key={label} className={isNum ? "num" : undefined}>
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((x, i) => {
+              const link = href ? href(x) : null;
+              return (
+                <tr key={`${x.k}-${i}`}>
+                  {cols.map(([label, fn, isNum], c) => (
+                    <td key={label} className={isNum ? "num" : undefined}>
+                      {c === 0 && link ? <a href={link}>{fn(x)}</a> : fn(x)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {rows.length === 0 ? (
+          <div className="empty">
+            <span>Nada no período.</span>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 export default async function NotasPage({ searchParams }) {
   const user = await requireModule("vendas", "read");
   const allowedBranches = visibleBranches(user);
@@ -75,6 +118,11 @@ export default async function NotasPage({ searchParams }) {
   const loja = searchParams?.loja || "";
   const vend = searchParams?.vend || "";
   const op = searchParams?.op || "";
+  const pag = searchParams?.pag || "";
+  const uf = searchParams?.uf || "";
+  const cid = searchParams?.cid || "";
+  const cli = (searchParams?.cli || "").trim();
+  const prod = (searchParams?.prod || "").trim();
   const showCompany = searchParams?.empresa === "1";
 
   let r = null;
@@ -82,7 +130,7 @@ export default async function NotasPage({ searchParams }) {
   if (start > end) errorMsg = "Período inválido: a data inicial é depois da final.";
   else {
     try {
-      r = await getInvoiceReport({ start, end, loja, vend, op, showCompany, allowedBranches });
+      r = await getInvoiceReport({ start, end, loja, vend, op, pag, uf, cid, cli, prod, showCompany, allowedBranches });
     } catch (e) {
       errorMsg = e.message || String(e);
     }
@@ -91,7 +139,7 @@ export default async function NotasPage({ searchParams }) {
   const keep = (extra) =>
     new URLSearchParams(
       Object.fromEntries(
-        Object.entries({ start, end, loja, vend, op, empresa: showCompany ? "1" : "", ...extra }).filter(([, v]) => v)
+        Object.entries({ start, end, loja, vend, op, pag, uf, cid, cli, prod, empresa: showCompany ? "1" : "", ...extra }).filter(([, v]) => v)
       )
     ).toString();
   const t = r?.total;
@@ -170,12 +218,59 @@ export default async function NotasPage({ searchParams }) {
               ))}
             </select>
           </div>
+          <div className="field">
+            <label htmlFor="pag">Pagamento</label>
+            <select id="pag" name="pag" defaultValue={pag}>
+              <option value="">Todos</option>
+              {(r?.payOptions || []).map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="uf">UF</label>
+            <select id="uf" name="uf" defaultValue={uf}>
+              <option value="">Todas</option>
+              {(r?.ufOptions || []).map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="cid">Cidade</label>
+            <select id="cid" name="cid" defaultValue={cid}>
+              <option value="">Todas</option>
+              {(r?.cityOptions || []).map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="cli">Cliente</label>
+            <input id="cli" name="cli" defaultValue={cli} placeholder="nome ou CPF/CNPJ" autoComplete="off" />
+          </div>
+          <div className="field">
+            <label htmlFor="prod">Produto</label>
+            <input id="prod" name="prod" defaultValue={prod} placeholder="referência ou nome" autoComplete="off" />
+          </div>
           <label className="check" style={{ alignSelf: "end", paddingBottom: 10 }}>
             <input type="checkbox" name="empresa" value="1" defaultChecked={showCompany} /> Mostrar sem vendedora / CNPJ da empresa no ranking
           </label>
           <button className="btn" type="submit">
             <Icon name="filtro" /> Carregar
           </button>
+          <a className="btn ghost" href={`/vendas/notas?${new URLSearchParams({ start, end }).toString()}`}>
+            Limpar filtros
+          </a>
+          <a className="btn secondary" href={`/api/vendas/notas/excel?${keep({})}`}>
+            <Icon name="excel" /> Exportar Excel
+          </a>
         </form>
 
         {errorMsg ? (
@@ -289,6 +384,55 @@ export default async function NotasPage({ searchParams }) {
                 emptyText="Nenhuma venda no período."
               />
             </div>
+
+
+            <div className="charts" style={{ marginTop: 32 }}>
+              <SimpleTable
+                title="Por UF"
+                cols={[["UF", (x) => x.name], ["Líquido", (x) => money0(x.liq), 1], ["Vendas", (x) => num(x.vendas), 1], ["Clientes", (x) => num(x.clientes), 1]]}
+                rows={r.byUf}
+                href={(x) => (x.name !== "—" ? `/vendas/notas?${keep({ uf: x.name === uf ? "" : x.name })}` : null)}
+              />
+              <SimpleTable
+                title="Por cidade"
+                cols={[["Cidade", (x) => x.name], ["Líquido", (x) => money0(x.liq), 1], ["Vendas", (x) => num(x.vendas), 1], ["Clientes", (x) => num(x.clientes), 1]]}
+                rows={r.byCity}
+                href={(x) => `/vendas/notas?${keep({ cid: x.name === cid ? "" : x.name })}`}
+              />
+            </div>
+
+            <div className="charts" style={{ marginTop: 32 }}>
+              <SimpleTable
+                title="Formas de pagamento (vendas)"
+                cols={[["Forma", (x) => x.name], ["Valor", (x) => money0(x.valor), 1], ["Vendas", (x) => num(x.notas), 1]]}
+                rows={r.byPayment}
+                href={(x) => `/vendas/notas?${keep({ pag: x.name === pag ? "" : x.name })}`}
+              />
+              <SimpleTable
+                title="Produtos"
+                note="devolução abate"
+                cols={[["Ref.", (x) => x.k], ["Produto", (x) => String(x.name || "").slice(0, 48)], ["Qtd", (x) => num(x.qtd), 1], ["Valor líq.", (x) => money0(x.liq), 1]]}
+                rows={r.byProduct.slice(0, 150)}
+                href={(x) => `/vendas/notas?${keep({ prod: x.k })}`}
+              />
+            </div>
+
+            <section style={{ marginTop: 32 }}>
+              <SimpleTable
+                title="Clientes"
+                note={`${num(r.byClient.length)} clientes · mostrando até 100`}
+                cols={[
+                  ["Cliente", (x) => x.name],
+                  ["Cidade", (x) => x.city],
+                  ["Líquido", (x) => money0(x.liq), 1],
+                  ["Compras", (x) => num(x.vendas), 1],
+                  ["Devol.", (x) => (x.dev ? money0(-x.dev) : "–"), 1],
+                  ["Vendedora", (x) => x.seller],
+                ]}
+                rows={r.byClient.slice(0, 100)}
+                href={(x) => `/vendas/notas?${keep({ cli: x.doc || x.name })}`}
+              />
+            </section>
 
             <section style={{ marginTop: 32 }}>
               <div className="section-title">
