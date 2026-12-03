@@ -2,17 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireManager, hashPassword } from "@/lib/core/auth";
+import { requireManager, hashPassword, temporaryPassword } from "@/lib/core/auth";
 import { sql, ensureSchema, audit } from "@/lib/core/db";
-import { MODULES } from "@/lib/config/modules";
+import { MODULES, PERM_IDS } from "@/lib/config/modules";
 import { canManageTarget, isAdmin, sanitizeGrant } from "@/lib/core/access";
 
 // lê do formulário o que foi pedido; o que vale é o resultado de sanitizeGrant
 function readWanted(formData) {
   const modules = {};
   for (const m of MODULES) {
-    const level = String(formData.get(`mod_${m.id}`) || "");
-    if (level) modules[m.id] = level;
+    const p = Object.fromEntries(PERM_IDS.map((id) => [id, formData.get(`perm_${m.id}_${id}`) === "on"]));
+    if (PERM_IDS.some((id) => p[id])) modules[m.id] = p;
   }
   return {
     role: String(formData.get("role") || "usuario"),
@@ -56,8 +56,10 @@ async function saveGrant(userId, grant) {
   await db`UPDATE users SET role = ${grant.role},
     manager_id = ${grant.managerId}, all_branches = ${grant.allBranches} WHERE id = ${userId}`;
   await db`DELETE FROM user_modules WHERE user_id = ${userId}`;
-  for (const [id, level] of Object.entries(grant.modules)) {
-    await db`INSERT INTO user_modules (user_id, module_id, level) VALUES (${userId}, ${id}, ${level})`;
+  for (const [id, p] of Object.entries(grant.modules)) {
+    const level = p.create || p.edit || p.delete ? "edit" : "view";
+    await db`INSERT INTO user_modules (user_id, module_id, level, can_read, can_create, can_edit, can_delete)
+      VALUES (${userId}, ${id}, ${level}, ${p.read}, ${p.create}, ${p.edit}, ${p.delete})`;
   }
   await db`DELETE FROM user_branches WHERE user_id = ${userId}`;
   for (const code of grant.branches) {
@@ -94,12 +96,12 @@ export async function createUserAction(_prev, formData) {
   const db = sql();
   const [exists] = await db`SELECT id FROM users WHERE lower(email) = ${email}`;
   if (exists) return { error: "Já existe um usuário com esse login." };
-  const [u] = await db`INSERT INTO users (name, email, password_hash)
-    VALUES (${name}, ${email}, ${await hashPassword(password)}) RETURNING id`;
+  const [u] = await db`INSERT INTO users (name, email, password_hash, must_change_password)
+    VALUES (${name}, ${email}, ${await hashPassword(password)}, TRUE) RETURNING id`;
   await db`UPDATE users SET crm_cpf = ${wanted.crmCpf} WHERE id = ${u.id}`;
   await saveGrant(u.id, grant);
   await audit(actor.id, "admin", "criar_usuario", { userId: u.id, email, crmCpf: wanted.crmCpf, ...grant });
-  revalidatePath("/admin/usuarios");
+  revalidatePath("/configuracoes/usuarios");
   return { ok: `Usuário ${name} criado.` };
 }
 
@@ -129,13 +131,35 @@ export async function updateUserAction(_prev, formData) {
   }
 
   await db`UPDATE users SET name = ${name}, active = ${active}, crm_cpf = ${wanted.crmCpf} WHERE id = ${id}`;
-  if (password) await db`UPDATE users SET password_hash = ${await hashPassword(password)} WHERE id = ${id}`;
+  if (password) {
+    await db`UPDATE users SET password_hash = ${await hashPassword(password)}, must_change_password = TRUE,
+      password_changed_at = now() WHERE id = ${id}`;
+  }
   await saveGrant(id, grant);
   // se deixou de ser gestor, a equipe dele fica sem responsável (volta para o admin)
   if (target.role === "gestor" && grant.role !== "gestor") {
     await db`UPDATE users SET manager_id = NULL WHERE manager_id = ${id}`;
   }
   await audit(actor.id, "admin", "alterar_usuario", { userId: id, active, senhaAlterada: !!password, crmCpf: wanted.crmCpf, ...grant });
-  revalidatePath("/admin/usuarios");
-  redirect("/admin/usuarios?salvo=1");
+  revalidatePath("/configuracoes/usuarios");
+  redirect("/configuracoes/usuarios?salvo=1");
+}
+
+// gera uma senha temporária (mostrada uma única vez) e obriga a troca no próximo acesso
+export async function resetPasswordAction(_prev, formData) {
+  const actor = await requireManager();
+  await ensureSchema();
+  const id = Number(formData.get("id"));
+  const db = sql();
+  const [target] = await db`SELECT id, name, email, role, manager_id FROM users WHERE id = ${id}`;
+  if (!target) return { error: "Usuário não encontrado." };
+  if (id === actor.id) return { error: "Para a sua própria senha, use Configurações → Minha senha." };
+  if (!canManageTarget(actor, target)) return { error: "Este usuário não é da sua equipe." };
+
+  const temp = temporaryPassword();
+  await db`UPDATE users SET password_hash = ${await hashPassword(temp)}, must_change_password = TRUE,
+    password_changed_at = now() WHERE id = ${id}`;
+  await audit(actor.id, "admin", "redefinir_senha", { userId: id, email: target.email });
+  revalidatePath("/configuracoes/usuarios");
+  return { ok: true, temp, name: target.name, login: target.email };
 }
