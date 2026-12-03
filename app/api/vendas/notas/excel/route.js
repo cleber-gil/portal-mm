@@ -50,18 +50,20 @@ export async function GET(request) {
       { item: "Ticket médio", valor: t.ticket },
       { item: "Clientes", valor: t.clientes },
       { item: "Peças (líq.)", valor: t.pecas },
+      ...(r.goal ? [{ item: "Meta", valor: r.goal.total }, { item: "% da meta", valor: `${(r.goal.pct * 100).toFixed(1)}%` }] : []),
       { item: "Operações de venda", valor: r.config.opsVenda.join(", ") },
       { item: "Operações de devolução", valor: r.config.opsDevolucao.join(", ") },
     ]);
-    const moneyItems = new Set(["Venda líquida", "Venda bruta", "Devoluções", "Ticket médio"]);
+    const moneyItems = new Set(["Venda líquida", "Venda bruta", "Devoluções", "Ticket médio", "Meta"]);
     resumo.eachRow((row) => {
       if (moneyItems.has(row.getCell(1).value)) row.getCell(2).numFmt = MONEY;
     });
 
     sheet(wb, "Vendedoras", [
-      ["Vendedora", "name", 40], ["Loja", "branch", 18], ["Líquido", "liq", 16, MONEY], ["Bruto", "bruto", 16, MONEY],
+      ["Vendedora", "name", 40], ["Loja", "branch", 18], ["Líquido", "liq", 16, MONEY],
+      ["Meta", "meta", 16, MONEY], ["% meta", "pctMeta", 10, "0.0%"], ["Falta", "falta", 16, MONEY], ["Bruto", "bruto", 16, MONEY],
       ["Devoluções", "devNeg", 16, MONEY], ["Vendas", "vendas", 10], ["Ticket", "ticket", 14, MONEY], ["Clientes", "clientes", 10], ["Peças", "pecas", 10],
-    ], r.ranking.map((x) => ({ ...x, devNeg: -x.dev })));
+    ], r.ranking.map((x) => ({ ...x, devNeg: -x.dev, meta: x.meta || null })));
 
     sheet(wb, "Lojas", [
       ["Loja", "name", 24], ["Líquido", "liq", 16, MONEY], ["Bruto", "bruto", 16, MONEY], ["Devoluções", "devNeg", 16, MONEY],

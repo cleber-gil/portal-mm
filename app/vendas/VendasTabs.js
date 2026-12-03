@@ -6,7 +6,13 @@ export default function VendasTabs({ user, active, query = "" }) {
   const tabs = [
     { id: "notas", href: `/vendas/notas${q}`, label: "Por notas fiscais" },
     { id: "analitico", href: `/vendas${q}`, label: "Analítico" },
-    ...(user.role === "admin" ? [{ id: "diagnostico", href: `/vendas/diagnostico${q}`, label: "Diagnóstico" }] : []),
+    { id: "metas", href: "/vendas/metas", label: "Metas" },
+    ...(user.role === "admin"
+      ? [
+          { id: "operacoes", href: "/vendas/operacoes", label: "Operações" },
+          { id: "diagnostico", href: `/vendas/diagnostico${q}`, label: "Diagnóstico" },
+        ]
+      : []),
   ];
   return (
     <nav aria-label="Abas do Painel de Vendas" className="seg">

@@ -66,6 +66,19 @@ function Bars({ title, rows, labelKey = "name", emptyText }) {
   );
 }
 
+// barra de % da meta: verde >= 100%, amarela >= 70%, vermelha abaixo
+function GoalBar({ pct }) {
+  const color = pct >= 1 ? "#12b76a" : pct >= 0.7 ? "#f79009" : "#f04438";
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+      <span style={{ display: "inline-block", width: 48, height: 6, borderRadius: 3, background: "var(--line, #e4e7ec)", overflow: "hidden" }}>
+        <span style={{ display: "block", height: "100%", width: `${Math.min(100, Math.max(0, pct * 100))}%`, background: color }} />
+      </span>
+      {PCT.format(pct)}
+    </span>
+  );
+}
+
 function SimpleTable({ title, note, cols, rows, href }) {
   return (
     <section>
@@ -319,6 +332,15 @@ export default async function NotasPage({ searchParams }) {
                 <div className="value">{num(t.pecas)}</div>
                 <div className="label">Peças (líq.)</div>
               </div>
+              {r.goal ? (
+                <div className="metric">
+                  <div className="value">{money0(r.goal.total)}</div>
+                  <div className="label">
+                    Meta · <GoalBar pct={r.goal.pct} />
+                    {r.goal.projPct != null ? ` · projeção ${PCT.format(r.goal.projPct)}` : ""}
+                  </div>
+                </div>
+              ) : null}
             </section>
 
             <section style={{ marginBottom: 32 }}>
@@ -339,6 +361,14 @@ export default async function NotasPage({ searchParams }) {
                       <th>Vendedora</th>
                       <th>Loja</th>
                       <th className="num">Líquido</th>
+                      {r.hasGoals ? (
+                        <>
+                          <th className="num">Meta</th>
+                          <th className="num">% meta</th>
+                          <th className="num">Falta</th>
+                          {r.projectable ? <th className="num">Projeção</th> : null}
+                        </>
+                      ) : null}
                       <th className="num">% total</th>
                       <th className="num">Vendas</th>
                       <th className="num">Ticket</th>
@@ -359,6 +389,21 @@ export default async function NotasPage({ searchParams }) {
                         </td>
                         <td>{s.branch}</td>
                         <td className="num">{money0(s.liq)}</td>
+                        {r.hasGoals ? (
+                          <>
+                            <td className="num">{s.meta ? money0(s.meta) : "–"}</td>
+                            <td className="num">{s.meta ? <GoalBar pct={s.pctMeta} /> : "–"}</td>
+                            <td className="num">{s.meta ? (s.falta ? money0(s.falta) : "✓") : "–"}</td>
+                            {r.projectable ? (
+                              <td
+                                className="num"
+                                style={{ color: s.projPct == null ? undefined : s.projPct >= 1 ? "var(--ok, #067647)" : "var(--danger, #b42318)" }}
+                              >
+                                {s.projPct == null ? "–" : PCT.format(s.projPct)}
+                              </td>
+                            ) : null}
+                          </>
+                        ) : null}
                         <td className="num">{r.rankingTotal ? PCT.format(s.liq / r.rankingTotal) : "–"}</td>
                         <td className="num">{num(s.vendas)}</td>
                         <td className="num">{money0(s.ticket)}</td>
