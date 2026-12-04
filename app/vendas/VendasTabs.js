@@ -6,6 +6,7 @@ export default function VendasTabs({ user, active, query = "" }) {
   const tabs = [
     { id: "notas", href: `/vendas/notas${q}`, label: "Por notas fiscais", short: "Notas" },
     { id: "analitico", href: `/vendas${q}`, label: "Analítico" },
+    { id: "relatorios", href: `/vendas/relatorios${q}`, label: "Relatórios" },
     { id: "metas", href: "/vendas/metas", label: "Metas" },
     ...(user.role === "admin"
       ? [
