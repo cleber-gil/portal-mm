@@ -1,5 +1,5 @@
 /* Módulo Painel de Vendas — estilos próprios, sempre sob .vendas para não vazar */
-.vendas { --track: #edf2f5; }
+.vendas { --track: #efefef; }
 .vendas .head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: 24px; }
 .vendas .head h1 { font-size: 28px; letter-spacing: -0.035em; margin-top: 10px; }
 .vendas .head p { color: var(--text-2); margin-top: 8px; max-width: 60ch; }
@@ -8,7 +8,7 @@
 .vendas .filters {
   display: grid; grid-template-columns: repeat(2, minmax(130px, 150px)) repeat(5, minmax(140px, 1fr)) auto;
   gap: 12px; align-items: end;
-  padding: 18px 20px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, 0.8); margin-bottom: 18px;
+  padding: 18px 20px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid var(--line); margin-bottom: 18px;
 }
 .vendas .filters .field { min-width: 0; }
 .vendas .filters input, .vendas .filters select { width: 100%; }
@@ -18,7 +18,7 @@
 .vendas .metric.primary .value { font-size: 44px; }
 
 .vendas .charts { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; margin-bottom: 18px; }
-.vendas .charts > * { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, 0.8); padding: 20px 22px; transition: transform .35s var(--spring), box-shadow .3s var(--ease); }
+.vendas .charts > * { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid var(--line); padding: 20px 22px; transition: transform .35s var(--spring), box-shadow .3s var(--ease); }
 .vendas .charts > *:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 .vendas .section-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
 .vendas .section-title h2 { font-size: 15px; }
@@ -90,3 +90,11 @@
   .vendas.notas .bar .val { white-space: nowrap; }
   .vendas.notas .filters.notas-filters { margin-top: 10px; }
 }
+
+/* painel por notas: blocos em pares, lado a lado */
+.vendas .charts.board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: 18px; align-items: start; }
+.vendas .charts.board.wide-left { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.vendas .charts.board > * { margin: 0; }
+.vendas .charts.board .table-wrap { box-shadow: none; border: 0; border-radius: 0; max-height: 440px !important; }
+.vendas .charts.board > *:hover { transform: none; }
+@media (max-width: 1000px) { .vendas .charts.board, .vendas .charts.board.wide-left { grid-template-columns: minmax(0, 1fr); } }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MODULES } from "@/lib/config/modules";
 import { logoutAction } from "@/app/actions";
 import { Icon } from "./icons";
+import BackButton, { NavTracker } from "./BackButton";
 
 const ROLE_NAME = { admin: "Administrador", gestor: "Gestor", usuario: "Usuário" };
 
@@ -42,8 +43,9 @@ export function RailNav({ user, active, className = "" }) {
   const allowed = MODULES.filter((m) => user.modules[m.id]);
   return (
     <aside className={`rail ${className}`} aria-label="Navegação">
+      <NavTracker />
       <Link href="/" className="brand" aria-label="Início" translate="no">
-        MM
+        <img src="/mm-emblema.webp" alt="Martha Medeiros" width="30" height="43" />
       </Link>
       <nav aria-label="Módulos">
         <RailItem href="/" label="Início" icon="inicio" active={!active} />
@@ -75,6 +77,8 @@ export default function Shell({ user, active, children }) {
       <RailNav user={user} active={active} />
       <div className="main">
         <header className="appbar">
+          <div className="appbar-left">
+          <BackButton />
           <div className="crumb">
             <span>Portal MM</span>
             {current || active === "config" ? (
@@ -83,6 +87,7 @@ export default function Shell({ user, active, children }) {
                 <b>{current ? current.name : "Configurações"}</b>
               </>
             ) : null}
+          </div>
           </div>
           <div className="userbox" title={user.email}>
             <span className="who">

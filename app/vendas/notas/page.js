@@ -355,7 +355,17 @@ export default async function NotasPage({ searchParams }) {
               ) : null}
             </section>
 
-            <section style={{ marginBottom: 32 }}>
+            <div className="charts board">
+              <Bars title="Por loja" rows={r.byBranch} emptyText="Nenhuma venda no período." />
+              <Bars
+                title="Evolução da venda líquida (por dia)"
+                rows={r.byDay.map((d) => ({ ...d, name: br(d.k).slice(0, 5) }))}
+                emptyText="Nenhuma venda no período."
+              />
+            </div>
+
+            <div className="charts board wide-left">
+            <section>
               <div className="section-title">
                 <h2>Ranking de vendedoras</h2>
                 <span className="small muted">{num(r.ranking.length)} vendedoras</span>
@@ -436,48 +446,15 @@ export default async function NotasPage({ searchParams }) {
               </div>
             </section>
 
-            <div className="charts">
-              <Bars title="Por loja" rows={r.byBranch} emptyText="Nenhuma venda no período." />
-              <Bars
-                title="Evolução da venda líquida (por dia)"
-                rows={r.byDay.map((d) => ({ ...d, name: br(d.k).slice(0, 5) }))}
-                emptyText="Nenhuma venda no período."
-              />
-            </div>
-
-
-            <div className="charts" style={{ marginTop: 32 }}>
-              <SimpleTable
-                title="Por UF"
-                cols={[["UF", (x) => x.name], ["Líquido", (x) => money0(x.liq), 1], ["Vendas", (x) => num(x.vendas), 1], ["Clientes", (x) => num(x.clientes), 1]]}
-                rows={r.byUf}
-                href={(x) => (x.name !== "—" ? `/vendas/notas?${keep({ uf: x.name === uf ? "" : x.name })}` : null)}
-              />
-              <SimpleTable
-                title="Por cidade"
-                cols={[["Cidade", (x) => x.name], ["Líquido", (x) => money0(x.liq), 1], ["Vendas", (x) => num(x.vendas), 1], ["Clientes", (x) => num(x.clientes), 1]]}
-                rows={r.byCity}
-                href={(x) => `/vendas/notas?${keep({ cid: x.name === cid ? "" : x.name })}`}
-              />
-            </div>
-
-            <div className="charts" style={{ marginTop: 32 }}>
               <SimpleTable
                 title="Formas de pagamento (vendas)"
                 cols={[["Forma", (x) => x.name], ["Valor", (x) => money0(x.valor), 1], ["Vendas", (x) => num(x.notas), 1]]}
                 rows={r.byPayment}
                 href={(x) => `/vendas/notas?${keep({ pag: x.name === pag ? "" : x.name })}`}
               />
-              <SimpleTable
-                title="Produtos"
-                note="devolução abate"
-                cols={[["Ref.", (x) => x.k], ["Produto", (x) => String(x.name || "").slice(0, 48)], ["Qtd", (x) => num(x.qtd), 1], ["Valor líq.", (x) => money0(x.liq), 1]]}
-                rows={r.byProduct.slice(0, 150)}
-                href={(x) => `/vendas/notas?${keep({ prod: x.k })}`}
-              />
             </div>
 
-            <section style={{ marginTop: 32 }}>
+            <div className="charts board">
               <SimpleTable
                 title="Clientes"
                 note={`${num(r.byClient.length)} clientes · mostrando até 100`}
@@ -492,7 +469,29 @@ export default async function NotasPage({ searchParams }) {
                 rows={r.byClient.slice(0, 100)}
                 href={(x) => `/vendas/notas?${keep({ cli: x.doc || x.name })}`}
               />
-            </section>
+              <SimpleTable
+                title="Produtos"
+                note="devolução abate"
+                cols={[["Ref.", (x) => x.k], ["Produto", (x) => { const t = String(x.name || ""); return t.length > 48 ? `${t.slice(0, 47)}…` : t; }], ["Qtd", (x) => num(x.qtd), 1], ["Valor líq.", (x) => money0(x.liq), 1]]}
+                rows={r.byProduct.slice(0, 150)}
+                href={(x) => `/vendas/notas?${keep({ prod: x.k })}`}
+              />
+            </div>
+
+            <div className="charts board">
+              <SimpleTable
+                title="Por cidade"
+                cols={[["Cidade", (x) => x.name], ["Líquido", (x) => money0(x.liq), 1], ["Vendas", (x) => num(x.vendas), 1], ["Clientes", (x) => num(x.clientes), 1]]}
+                rows={r.byCity}
+                href={(x) => `/vendas/notas?${keep({ cid: x.name === cid ? "" : x.name })}`}
+              />
+              <SimpleTable
+                title="Por UF"
+                cols={[["UF", (x) => x.name], ["Líquido", (x) => money0(x.liq), 1], ["Vendas", (x) => num(x.vendas), 1], ["Clientes", (x) => num(x.clientes), 1]]}
+                rows={r.byUf}
+                href={(x) => (x.name !== "—" ? `/vendas/notas?${keep({ uf: x.name === uf ? "" : x.name })}` : null)}
+              />
+            </div>
 
             <section style={{ marginTop: 32 }}>
               <div className="section-title">

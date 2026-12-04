@@ -330,7 +330,8 @@ export default async function VendasPage({ searchParams }) {
                 </div>
               </div>
 
-              <section aria-labelledby="t-vendedoras" style={{ marginBottom: 32 }}>
+              <div className="charts board">
+              <section aria-labelledby="t-vendedoras">
                 <div className="section-title">
                   <h2 id="t-vendedoras">Vendas por vendedora</h2>
                   <span className="small muted">por valor líquido · {num(sellers.length)} vendedoras</span>
@@ -372,7 +373,6 @@ export default async function VendasPage({ searchParams }) {
                 </div>
               </section>
 
-              <div className="tables">
                 <section aria-labelledby="t-clientes">
                   <div className="section-title">
                     <h2 id="t-clientes">Top clientes</h2>
@@ -413,7 +413,9 @@ export default async function VendasPage({ searchParams }) {
                     {topClients.length === 0 ? <Empty text="Nenhum cliente com vendas nesses filtros." /> : null}
                   </div>
                 </section>
+              </div>
 
+              <div className="tables">
                 <section aria-labelledby="t-produtos">
                   <div className="section-title">
                     <h2 id="t-produtos">Top produtos</h2>

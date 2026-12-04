@@ -15,7 +15,7 @@ export const metadata = {
 };
 
 // viewport-fit=cover libera a área do notch; as margens seguras ficam no CSS
-export const viewport = { themeColor: "#dfe9ef", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }) {
   return (

@@ -1,5 +1,5 @@
 /* Módulo Estoque — estilos sob .estoque */
-.estoque { --track: #edf2f5; }
+.estoque { --track: #efefef; }
 .estoque .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-bottom: 20px; }
 .estoque .head h1 { font-size: 28px; letter-spacing: -0.035em; margin-top: 10px; }
 .estoque .head p { color: var(--text-2); margin-top: 8px; }
@@ -13,7 +13,7 @@
 .estoque .toolbar { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
 .estoque .filters {
   display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(200px, 1.6fr) repeat(3, minmax(130px, 1fr)) auto;
-  gap: 12px; align-items: end; padding: 18px 20px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, 0.8); margin-bottom: 18px;
+  gap: 12px; align-items: end; padding: 18px 20px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid var(--line); margin-bottom: 18px;
 }
 .estoque .filters .field { min-width: 0; }
 .estoque .filters input, .estoque .filters select { width: 100%; }
@@ -22,7 +22,7 @@
 .estoque .metric.primary .value { font-size: 40px; }
 .estoque .status { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
 .estoque .layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
-.estoque .layout > section:last-child { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, 0.8); padding: 20px 22px; position: sticky; top: 16px; }
+.estoque .layout > section:last-child { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid var(--line); padding: 20px 22px; position: sticky; top: 16px; }
 .estoque .section-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .estoque .section-title h2 { font-size: 15px; }
 .estoque .bars { display: flex; flex-direction: column; gap: 12px; }
