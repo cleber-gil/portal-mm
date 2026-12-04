@@ -431,3 +431,6 @@ tr:last-child td { border-bottom: none; }
 @media (min-width: 1600px) {
   .truncate { max-width: 520px; }
 }
+
+/* selects: texto não estoura o campo; corta com reticências */
+select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; padding-right: 30px; }
