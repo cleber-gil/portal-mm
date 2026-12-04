@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MODULES } from "@/lib/config/modules";
 import { logoutAction } from "@/app/actions";
 import { Icon } from "./icons";
+import BackButton from "./BackButton";
 
 const ROLE_NAME = { admin: "Administrador", gestor: "Gestor", usuario: "Usuário" };
 
@@ -75,6 +76,8 @@ export default function Shell({ user, active, children }) {
       <RailNav user={user} active={active} />
       <div className="main">
         <header className="appbar">
+          <div className="appbar-left">
+          <BackButton />
           <div className="crumb">
             <span>Portal MM</span>
             {current || active === "config" ? (
@@ -83,6 +86,7 @@ export default function Shell({ user, active, children }) {
                 <b>{current ? current.name : "Configurações"}</b>
               </>
             ) : null}
+          </div>
           </div>
           <div className="userbox" title={user.email}>
             <span className="who">

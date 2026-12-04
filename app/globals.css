@@ -417,3 +417,12 @@ tr:last-child td { border-bottom: none; }
 .seg a:hover { color: var(--text); background: var(--surface); }
 .seg a[aria-current="page"], .seg a.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 .seg-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+
+/* botão voltar no cabeçalho */
+.appbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px 7px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: background .2s var(--ease), border-color .2s var(--ease);
+}
+.back-btn:hover { background: var(--surface-2); border-color: var(--line-strong); }

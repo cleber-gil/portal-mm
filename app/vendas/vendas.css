@@ -90,3 +90,11 @@
   .vendas.notas .bar .val { white-space: nowrap; }
   .vendas.notas .filters.notas-filters { margin-top: 10px; }
 }
+
+/* painel por notas: blocos em pares, lado a lado */
+.vendas .charts.board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: 18px; align-items: start; }
+.vendas .charts.board.wide-left { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.vendas .charts.board > * { margin: 0; }
+.vendas .charts.board .table-wrap { box-shadow: none; border: 0; border-radius: 0; max-height: 440px !important; }
+.vendas .charts.board > *:hover { transform: none; }
+@media (max-width: 1000px) { .vendas .charts.board, .vendas .charts.board.wide-left { grid-template-columns: minmax(0, 1fr); } }
