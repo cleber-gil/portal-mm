@@ -11,8 +11,12 @@ export default function BackButton() {
     <button
       type="button"
       className="back-btn"
-      onClick={() => (window.history.length > 1 ? router.back() : router.push(up))}
-      aria-label="Voltar"
+      onClick={() => {
+        // só usa o histórico se a tela anterior for do próprio portal (evita voltar pro login ou site externo)
+        let sameSite = false;
+        try { sameSite = !!document.referrer && new URL(document.referrer).origin === window.location.origin && !document.referrer.includes("/login"); } catch {}
+        if (sameSite && window.history.length > 1) router.back(); else router.push(up);
+      }}
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M15 18l-6-6 6-6" />

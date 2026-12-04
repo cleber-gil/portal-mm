@@ -472,7 +472,7 @@ export default async function NotasPage({ searchParams }) {
               <SimpleTable
                 title="Produtos"
                 note="devolução abate"
-                cols={[["Ref.", (x) => x.k], ["Produto", (x) => String(x.name || "").slice(0, 48)], ["Qtd", (x) => num(x.qtd), 1], ["Valor líq.", (x) => money0(x.liq), 1]]}
+                cols={[["Ref.", (x) => x.k], ["Produto", (x) => { const t = String(x.name || ""); return t.length > 48 ? `${t.slice(0, 47)}…` : t; }], ["Qtd", (x) => num(x.qtd), 1], ["Valor líq.", (x) => money0(x.liq), 1]]}
                 rows={r.byProduct.slice(0, 150)}
                 href={(x) => `/vendas/notas?${keep({ prod: x.k })}`}
               />
