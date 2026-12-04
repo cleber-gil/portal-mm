@@ -290,7 +290,13 @@ export default async function NotasPage({ searchParams }) {
               Limpar filtros
             </a>
             <a className="btn secondary" href={`/api/vendas/notas/excel?${keep({})}`}>
-              <Icon name="excel" /> Exportar Excel
+              <Icon name="excel" /> Excel
+            </a>
+            <a className="btn secondary" href={`/api/vendas/notas/pdf?${keep({})}`}>
+              <Icon name="pdf" /> PDF
+            </a>
+            <a className="btn secondary" href={`/api/vendas/notas/docx?${keep({})}`}>
+              <Icon name="word" /> Word
             </a>
             <button className="btn" type="submit">
               <Icon name="filtro" /> Carregar
