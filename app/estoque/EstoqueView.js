@@ -203,6 +203,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         (!branch || c.branchCode === Number(branch)) &&
         (!term ||
           c.personName.toLowerCase().includes(term) ||
+          (c.sellerNames || []).some((s) => s.toLowerCase().includes(term)) ||
           c.products.some((p) => p.description.toLowerCase().includes(term) || String(p.sku || p.code || "").includes(term)))
     );
   }, [clients, branch, search]);
@@ -234,9 +235,9 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
   function exportXls() {
     const lines = fiscal
       ? [
-          ["Loja", "Cliente", "Telefone", "Cidade", "Dias", "Produto (SKU)", "Descrição", "Qtde", "Valor"],
+          ["Loja", "Cliente", "Vendedora", "Telefone", "Cidade", "Dias", "Produto (SKU)", "Descrição", "Qtde", "Valor"],
           ...clientRows.flatMap((c) =>
-            c.products.map((p) => [nameOf[c.branchCode] || c.branchCode, c.personName, c.phone, c.city, p.days, p.sku || p.code || "", p.description, p.quantity, p.value.toFixed(2).replace(".", ",")])
+            c.products.map((p) => [nameOf[c.branchCode] || c.branchCode, c.personName, (p.sellerNames || c.sellerNames || []).join(", "), c.phone, c.city, p.days, p.sku || p.code || "", p.description, p.quantity, p.value.toFixed(2).replace(".", ",")])
           ),
         ]
       : [
@@ -445,6 +446,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                       <tr>
                         <th className="expand" aria-label="Expandir"></th>
                         <th>Cliente</th>
+                        <th>Vendedora</th>
                         <th>Loja</th>
                         <th>Telefone</th>
                         <th>Dias</th>
@@ -477,6 +479,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                                 </span>
                                 {c.city ? <div className="muted small">{c.city}</div> : null}
                               </td>
+                              <td className="text-2">{c.sellerNames?.length ? c.sellerNames.join(", ") : <span className="muted">—</span>}</td>
                               <td className="text-2"><span className="store-dot" style={{ background: colorOf[c.branchCode] || "#8a8a8a" }} aria-hidden="true" />{nameOf[c.branchCode] || c.branchCode}</td>
                               <td className="mono small">{c.phone || "—"}</td>
                               <td>
@@ -489,11 +492,14 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                               ? c.products.map((p, i) => (
                                   <tr className="sub" key={`${key}-${i}`}>
                                     <td></td>
-                                    <td colSpan={3}>
+                                    <td colSpan={4}>
                                       <span className="mono muted" translate="no">
                                         {p.sku || p.code || ""}
                                       </span>{" "}
                                       {p.description}
+                                      {p.sellerNames?.length && p.sellerNames.join(", ") !== (c.sellerNames || []).join(", ") ? (
+                                        <span className="muted small"> · {p.sellerNames.join(", ")}</span>
+                                      ) : null}
                                     </td>
                                     <td>
                                       <span className={daysChip(p.days)}>{qty(p.days)} dias</span>
@@ -575,6 +581,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                                 <td colSpan={2}>
                                   <b style={{ fontWeight: 500 }}>{e.personName || "—"}</b>
                                   {e.city ? <span className="muted"> · {e.city}</span> : null}
+                                  {e.sellerNames?.length ? <div className="muted small">Vendedora: {e.sellerNames.join(", ")}</div> : null}
                                 </td>
                                 <td className="mono">{e.phone || "—"}</td>
                                 <td>{e.since ? `desde ${DAY.format(new Date(e.since))}` : ""}</td>
