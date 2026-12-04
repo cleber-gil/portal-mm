@@ -2,10 +2,10 @@
    Base azul-acinzentada clara, cartões brancos arredondados, um acento âmbar
    e navy profundo para ação/realce. Geist (UI) + Geist Mono (números). */
 :root {
-  --bg: #dfe9ef;
-  --bg-2: #eef4f7;
+  --bg: #ffffff;
+  --bg-2: #f6f7f8;
   --surface: #ffffff;
-  --surface-2: #f2f6f8;
+  --surface-2: #f4f5f6;
   --text: #15212b;
   --text-2: #4d5d69;
   --muted: #66737e; /* 4,8:1 em surface (antes #8796a1, 3:1) */
@@ -53,11 +53,7 @@ body, button, a, input, select, label { touch-action: manipulation; -webkit-tap-
 body {
   margin: 0;
   min-height: 100dvh;
-  background:
-    radial-gradient(1200px 600px at 85% -10%, #f4f8fa 0%, transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, #d3e2ea 0%, transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -82,9 +78,9 @@ p { margin: 0; }
   position: sticky; top: 16px; height: calc(100dvh - 32px);
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 16px 0; border-radius: var(--radius-xl);
-  background: linear-gradient(180deg, var(--pastel) 0%, var(--pastel-2) 100%); color: var(--pastel-ink);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 24px 50px -28px rgba(32, 62, 84, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  background: #111111; color: #d6d6d6;
+  border: 1px solid #111111;
+  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.45);
   z-index: 20;
 }
 .rail .brand {
@@ -97,7 +93,7 @@ p { margin: 0; }
 .rail nav { display: flex; flex-direction: column; gap: 6px; position: relative; }
 .rail-item {
   position: relative; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center;
-  color: #4a6070; text-decoration: none; transition: color .25s var(--ease), background .25s var(--ease), transform .35s var(--spring);
+  color: #bdbdbd; text-decoration: none; transition: color .25s var(--ease), background .25s var(--ease), transform .35s var(--spring);
 }
 .rail-item:hover { color: var(--peach-ink); background: var(--peach); box-shadow: 0 6px 14px -8px rgba(122, 74, 20, 0.3); transform: scale(1.06); }
 .rail-item.active { color: var(--peach-ink); background: linear-gradient(135deg, var(--peach), var(--peach-2)); box-shadow: 0 6px 14px -8px rgba(122, 74, 20, 0.35); }
@@ -134,7 +130,7 @@ p { margin: 0; }
 .page-head p { color: var(--text-2); margin-top: 6px; max-width: 65ch; }
 
 /* ---------- superfícies ---------- */
-.panel { background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow); }
 .panel.lifted { box-shadow: var(--shadow-hover); }
 .card-hover { transition: transform .35s var(--spring), box-shadow .3s var(--ease); }
 .card-hover:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
@@ -182,7 +178,7 @@ input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; accent-
 .radio-cell { display: grid; place-items: center; width: 100%; min-height: 32px; cursor: pointer; }
 
 /* ---------- tabelas ---------- */
-.table-wrap { overflow: auto; max-height: 68vh; border: 1px solid rgba(255, 255, 255, 0.8); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
+.table-wrap { overflow: auto; max-height: 68vh; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th {
   text-align: left; font-weight: 500; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
@@ -211,7 +207,7 @@ tr:last-child td { border-bottom: none; }
 .metrics { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
 .metric {
   position: relative; overflow: hidden; padding: 20px 22px; background: var(--surface); border-radius: var(--radius-lg);
-  border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: var(--shadow);
+  border: 1px solid var(--line); box-shadow: var(--shadow);
   animation: rise .55s var(--ease) backwards; transition: transform .35s var(--spring), box-shadow .3s var(--ease);
 }
 .metric:nth-child(2) { animation-delay: 60ms; } .metric:nth-child(3) { animation-delay: 120ms; } .metric:nth-child(4) { animation-delay: 180ms; }
@@ -389,7 +385,7 @@ tr:last-child td { border-bottom: none; }
   table.m-cards thead { display: none; }
   table.m-cards tr {
     position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 14px 16px; margin-bottom: 10px;
-    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow);
   }
   table.m-cards td {
     display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 0; border: 0;
