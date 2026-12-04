@@ -36,6 +36,9 @@ function download(name, type, content) {
   URL.revokeObjectURL(link.href);
 }
 
+// uma cor fixa por loja (pela ordem do cadastro), a mesma nas barras e na tabela
+const STORE_COLORS = ["#c9a35b", "#e39a6f", "#7fae8f", "#d4848f", "#9a8cc4", "#d8b84a", "#6fa7a3", "#b07a5a", "#8a8a8a"];
+
 function Bars({ title, rows }) {
   const max = Math.max(...rows.map((r) => r.value), 1);
   return (
@@ -51,7 +54,7 @@ function Bars({ title, rows }) {
             <div className="bar" key={r.code} title={`${r.name}: ${qty(r.value)}`}>
               <span className="name">{r.name}</span>
               <span className="track" aria-hidden="true">
-                <span className="fill" style={{ "--w": r.value / max }} />
+                <span className="fill" style={{ "--w": r.value / max, background: r.color }} />
               </span>
               <span className="val">{qty(r.value)}</span>
             </div>
@@ -65,6 +68,7 @@ function Bars({ title, rows }) {
 export default function EstoqueView({ branches, restricted, canMatrix, initialView = "stores", initialBranch = "" }) {
   const views = VIEWS.filter((v) => v.id !== "matrix" || canMatrix);
   const nameOf = useMemo(() => Object.fromEntries(branches.map((b) => [b.code, b.name])), [branches]);
+  const colorOf = useMemo(() => Object.fromEntries(branches.map((b, i) => [b.code, STORE_COLORS[i % STORE_COLORS.length]])), [branches]);
   const [view, setView] = useState(VIEWS.some((v) => v.id === initialView) && (initialView !== "matrix" || canMatrix) ? initialView : "stores");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -208,9 +212,9 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
     if (fiscal) for (const c of clientRows) totals[c.branchCode] = (totals[c.branchCode] || 0) + c.quantity;
     else for (const r of stockRows) if (r.branchStock > 0) totals[r.branchCode] = (totals[r.branchCode] || 0) + r.branchStock;
     return Object.entries(totals)
-      .map(([code, value]) => ({ code: Number(code), name: nameOf[code] || `Loja ${code}`, value }))
+      .map(([code, value]) => ({ code: Number(code), name: nameOf[code] || `Loja ${code}`, value, color: colorOf[code] || "#8a8a8a" }))
       .sort((a, b) => b.value - a.value);
-  }, [fiscal, clientRows, stockRows, nameOf]);
+  }, [fiscal, clientRows, stockRows, nameOf, colorOf]);
 
   // ---------- métricas ----------
   const metrics = fiscal
@@ -224,7 +228,6 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         { label: "Peças em saldo", value: qty(stockRows.reduce((s, r) => s + r.branchStock, 0)), primary: true },
         { label: "SKUs (cor/tam.)", value: qty(new Set(stockRows.filter((r) => r.branchStock > 0).map((r) => `${r.reference}|${r.color}|${r.size}`)).size) },
         { label: "Referências", value: qty(new Set(stockRows.filter((r) => r.branchStock > 0).map((r) => r.reference)).size) },
-        { label: "Lojas com saldo", value: qty(perBranch.length) },
       ];
 
   // ---------- exportação ----------
@@ -403,13 +406,19 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         </div>
       ) : data ? (
         <>
-          <section className="metrics" aria-label="Resumo">
+          <section className={`metrics stockbar${fiscal ? " fiscalbar" : ""}`} aria-label="Resumo">
             {metrics.map((m, i) => (
               <div className={`metric${m.primary ? " primary" : ""}`} key={m.label}>
                 <div className="value">{m.value}</div>
                 <div className="label">{m.label}</div>
               </div>
             ))}
+            <div className="metric stores">
+              <Bars
+                title={`${fiscal ? "Peças em aberto por loja" : "Saldo por loja"} · ${qty(perBranch.length)} ${perBranch.length === 1 ? "loja" : "lojas"}`}
+                rows={perBranch}
+              />
+            </div>
           </section>
 
           <div className="layout">
@@ -468,7 +477,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                                 </span>
                                 {c.city ? <div className="muted small">{c.city}</div> : null}
                               </td>
-                              <td className="text-2">{nameOf[c.branchCode] || c.branchCode}</td>
+                              <td className="text-2"><span className="store-dot" style={{ background: colorOf[c.branchCode] || "#8a8a8a" }} aria-hidden="true" />{nameOf[c.branchCode] || c.branchCode}</td>
                               <td className="mono small">{c.phone || "—"}</td>
                               <td>
                                 <span className={daysChip(c.days)}>{qty(c.days)} dias</span>
@@ -529,7 +538,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                             </span>
                           </td>
                           <td className="text-2">{r.color}</td>
-                          <td className="text-2">{nameOf[r.branchCode] || r.branchCode}</td>
+                          <td className="text-2"><span className="store-dot" style={{ background: colorOf[r.branchCode] || "#8a8a8a" }} aria-hidden="true" />{nameOf[r.branchCode] || r.branchCode}</td>
                           <td className="mono">{r.size}</td>
                           <td className="num">
                             {r.branchStock <= 2 ? <span className="chip warn">{qty(r.branchStock)}</span> : qty(r.branchStock)}
@@ -608,7 +617,6 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                 ) : null}
               </div>
             </section>
-            <Bars title={fiscal ? "Peças em aberto por loja" : "Saldo por loja"} rows={perBranch} />
           </div>
         </>
       ) : null}

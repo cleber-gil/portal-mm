@@ -125,7 +125,7 @@ p { margin: 0; }
   display: grid; place-items: center; font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
 }
 
-.page { width: 100%; max-width: 1440px; padding: 0 6px 80px; animation: page-in .5s var(--ease) backwards; }
+.page { width: 100%; max-width: none; padding: 0 6px 80px; animation: page-in .5s var(--ease) backwards; }
 .page-head { display: grid; grid-template-columns: 1fr auto; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
 .page-head p { color: var(--text-2); margin-top: 6px; max-width: 65ch; }
 
@@ -426,3 +426,11 @@ tr:last-child td { border-bottom: none; }
   cursor: pointer; transition: background .2s var(--ease), border-color .2s var(--ease);
 }
 .back-btn:hover { background: var(--surface-2); border-color: var(--line-strong); }
+
+/* telas grandes: conteúdo ocupa a largura toda e textos longos cortam mais tarde */
+@media (min-width: 1600px) {
+  .truncate { max-width: 520px; }
+}
+
+/* selects: texto não estoura o campo; corta com reticências */
+select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; padding-right: 30px; }
