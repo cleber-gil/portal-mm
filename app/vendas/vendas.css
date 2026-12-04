@@ -98,3 +98,8 @@
 .vendas .charts.board .table-wrap { box-shadow: none; border: 0; border-radius: 0; max-height: 440px !important; }
 .vendas .charts.board > *:hover { transform: none; }
 @media (max-width: 1000px) { .vendas .charts.board, .vendas .charts.board.wide-left { grid-template-columns: minmax(0, 1fr); } }
+
+@media (min-width: 1600px) {
+  .vendas .bar { grid-template-columns: minmax(0, 260px) minmax(0, 1fr) 110px; }
+  .vendas .charts.board .table-wrap { max-height: 560px !important; }
+}
