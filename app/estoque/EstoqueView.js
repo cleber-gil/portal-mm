@@ -224,7 +224,6 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         { label: "Peças em saldo", value: qty(stockRows.reduce((s, r) => s + r.branchStock, 0)), primary: true },
         { label: "SKUs (cor/tam.)", value: qty(new Set(stockRows.filter((r) => r.branchStock > 0).map((r) => `${r.reference}|${r.color}|${r.size}`)).size) },
         { label: "Referências", value: qty(new Set(stockRows.filter((r) => r.branchStock > 0).map((r) => r.reference)).size) },
-        { label: "Lojas com saldo", value: qty(perBranch.length) },
       ];
 
   // ---------- exportação ----------
@@ -403,13 +402,19 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         </div>
       ) : data ? (
         <>
-          <section className="metrics" aria-label="Resumo">
+          <section className={`metrics stockbar${fiscal ? " fiscalbar" : ""}`} aria-label="Resumo">
             {metrics.map((m, i) => (
               <div className={`metric${m.primary ? " primary" : ""}`} key={m.label}>
                 <div className="value">{m.value}</div>
                 <div className="label">{m.label}</div>
               </div>
             ))}
+            <div className="metric stores">
+              <Bars
+                title={`${fiscal ? "Peças em aberto por loja" : "Saldo por loja"} · ${qty(perBranch.length)} ${perBranch.length === 1 ? "loja" : "lojas"}`}
+                rows={perBranch}
+              />
+            </div>
           </section>
 
           <div className="layout">
@@ -608,7 +613,6 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                 ) : null}
               </div>
             </section>
-            <Bars title={fiscal ? "Peças em aberto por loja" : "Saldo por loja"} rows={perBranch} />
           </div>
         </>
       ) : null}

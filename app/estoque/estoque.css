@@ -21,7 +21,7 @@
 .estoque .metric .value { font-size: 30px; }
 .estoque .metric.primary .value { font-size: 40px; }
 .estoque .status { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
-.estoque .layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+.estoque .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
 .estoque .layout > section:last-child { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); border: 1px solid var(--line); padding: 20px 22px; position: sticky; top: 16px; }
 .estoque .section-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .estoque .section-title h2 { font-size: 15px; }
@@ -62,3 +62,19 @@
 .estoque .chip.out-conditional { background: var(--warn-soft); color: var(--warn); }
 .estoque .check-line { display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: 14px; }
 .estoque .filters input[type="checkbox"] { width: auto; }
+
+/* barra de resumo compacta: cartões menores + saldo por loja na mesma linha */
+.estoque .metrics.stockbar { grid-template-columns: repeat(3, minmax(110px, 0.8fr)) minmax(320px, 2.4fr); gap: 10px; margin-bottom: 16px; align-items: stretch; }
+.estoque .metrics.stockbar.fiscalbar { grid-template-columns: repeat(4, minmax(110px, 0.8fr)) minmax(320px, 2.4fr); }
+.estoque .stockbar .metric { padding: 12px 16px; border-radius: var(--radius); }
+.estoque .stockbar .metric .value { font-size: 22px; }
+.estoque .stockbar .metric.primary .value { font-size: 26px; }
+.estoque .stockbar .metric .label { margin-top: 3px; font-size: 11.5px; }
+.estoque .stockbar .metric:hover { transform: none; }
+.estoque .stockbar .stores .section-title { margin-bottom: 8px; }
+.estoque .stockbar .stores .section-title h2 { font-size: 12px; font-weight: 500; color: var(--muted); }
+.estoque .stockbar .stores .bars { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 18px; }
+.estoque .stockbar .stores .bar { grid-template-columns: minmax(0, 80px) minmax(0, 1fr) 52px; gap: 8px; }
+.estoque .stockbar .stores .bar .name, .estoque .stockbar .stores .bar .val { font-size: 12px; }
+@media (max-width: 1100px) { .estoque .metrics.stockbar, .estoque .metrics.stockbar.fiscalbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .estoque .stockbar .stores { grid-column: 1 / -1; } }
+.estoque .layout > section:only-child { position: static; }
