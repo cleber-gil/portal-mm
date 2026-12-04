@@ -1,5 +1,5 @@
 /* Módulo Estoque — estilos sob .estoque */
-.estoque { --track: #edf2f5; }
+.estoque { --track: #efefef; }
 .estoque .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; margin-bottom: 20px; }
 .estoque .head h1 { font-size: 28px; letter-spacing: -0.035em; margin-top: 10px; }
 .estoque .head p { color: var(--text-2); margin-top: 8px; }

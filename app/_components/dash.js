@@ -35,7 +35,7 @@ export function HeroGauge({ value, label }) {
         return (
           <g key={t}>
             <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#9fb1bd" strokeWidth="1.5" />
-            <text x={tx} y={ty + 4} textAnchor="middle" fontSize={on ? 15 : 11} fill={on ? "#ad6610" : "#66737e"} fontWeight={on ? 600 : 400}>
+            <text x={tx} y={ty + 4} textAnchor="middle" fontSize={on ? 15 : 11} fill={on ? "#ad6610" : "#6b6b6b"} fontWeight={on ? 600 : 400}>
               {Math.round(t * 100)}
             </text>
           </g>
@@ -56,7 +56,7 @@ export function DayBars({ days, today }) {
   const w = 100 / days.length;
   return (
     <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="day-bars" aria-hidden="true">
-      <line x1="0" y1="30" x2="100" y2="30" stroke="#eef2f5" strokeWidth="0.4" vectorEffect="non-scaling-stroke" />
+      <line x1="0" y1="30" x2="100" y2="30" stroke="#efefef" strokeWidth="0.4" vectorEffect="non-scaling-stroke" />
       {days.map((d, i) => {
         const x = i * w + w / 2;
         const hq = (Math.max(0, d.quantity) / maxQty) * 26;
@@ -64,7 +64,7 @@ export function DayBars({ days, today }) {
         const future = d.day > today;
         return (
           <g key={d.day} style={{ "--i": i }} className={future ? "future" : ""}>
-            <rect className="bar-q" x={x - 0.9} y={30 - hq * 0.8} width="0.6" height={hq * 1.6} rx="0.3" fill="#d9e2e8" />
+            <rect className="bar-q" x={x - 0.9} y={30 - hq * 0.8} width="0.6" height={hq * 1.6} rx="0.3" fill="#e2e2e2" />
             <rect className="bar-n" x={x + 0.1} y={30 - hn} width="0.8" height={Math.max(hn * 2, future ? 0 : 0.6)} rx="0.4" fill="#eaa55a" />
           </g>
         );
@@ -84,10 +84,10 @@ export function HalfGauge({ value, center, sub }) {
           <stop offset="100%" stopColor="#eaa55a" />
         </linearGradient>
       </defs>
-      <path d={arc(100, 104, 84, 180, 0)} fill="none" stroke="#eef2f5" strokeWidth="12" strokeLinecap="round" />
+      <path d={arc(100, 104, 84, 180, 0)} fill="none" stroke="#efefef" strokeWidth="12" strokeLinecap="round" />
       <path className="draw" d={arc(100, 104, 84, 180, 180 - 180 * v)} fill="none" stroke="url(#hgauge)" strokeWidth="12" strokeLinecap="round" pathLength="1" />
-      <text x="100" y="92" textAnchor="middle" fontSize="17" fontWeight="500" fill="#15212b">{center}</text>
-      {sub ? <text x="100" y="110" textAnchor="middle" fontSize="9.5" fill="#66737e">{sub}</text> : null}
+      <text x="100" y="92" textAnchor="middle" fontSize="17" fontWeight="500" fill="#1a1a1a">{center}</text>
+      {sub ? <text x="100" y="110" textAnchor="middle" fontSize="9.5" fill="#6b6b6b">{sub}</text> : null}
     </svg>
   );
 }
@@ -130,7 +130,7 @@ export function MonthDial({ today, days }) {
           <g key={d}>
             <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={d === today ? "#eaa55a" : past ? "#c3cfd7" : "#e3eaef"} strokeWidth={d === today ? 3 : 1.4} strokeLinecap="round" />
             {d % 5 === 0 ? (
-              <text x={tx} y={ty + 3} textAnchor="middle" fontSize="8" fill="#66737e">
+              <text x={tx} y={ty + 3} textAnchor="middle" fontSize="8" fill="#6b6b6b">
                 {String(d).padStart(2, "0")}
               </text>
             ) : null}
@@ -138,7 +138,7 @@ export function MonthDial({ today, days }) {
         );
       })}
       <circle cx="100" cy="100" r="40" fill="url(#orb)" className="hub" />
-      <text x="100" y="98" textAnchor="middle" fontSize="18" fontWeight="600" fill="#15212b">{today}</text>
+      <text x="100" y="98" textAnchor="middle" fontSize="18" fontWeight="600" fill="#1a1a1a">{today}</text>
       <text x="100" y="112" textAnchor="middle" fontSize="8.5" fill="#5b4a33">de {days}</text>
     </svg>
   );
@@ -176,7 +176,7 @@ export function StoreCompass({ stores, hrefFor }) {
             <line x1="110" y1="110" x2={x} y2={y} stroke="#f7d3a3" strokeWidth="1" />
             <circle cx={x} cy={y} r="14" fill="transparent" />
             <circle cx={x} cy={y} r={3 + 5 * share} fill="#eaa55a" fillOpacity={0.35 + 0.65 * share} />
-            <text x={lx} y={ly + 3} textAnchor="middle" fontSize="8.5" fill="#66737e">
+            <text x={lx} y={ly + 3} textAnchor="middle" fontSize="8.5" fill="#6b6b6b">
               {s.name.slice(0, 3).toUpperCase()}
             </text>
           </g>

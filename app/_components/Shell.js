@@ -43,7 +43,7 @@ export function RailNav({ user, active, className = "" }) {
   return (
     <aside className={`rail ${className}`} aria-label="Navegação">
       <Link href="/" className="brand" aria-label="Início" translate="no">
-        MM
+        <img src="/mm-emblema.webp" alt="Martha Medeiros" width="30" height="43" />
       </Link>
       <nav aria-label="Módulos">
         <RailItem href="/" label="Início" icon="inicio" active={!active} />

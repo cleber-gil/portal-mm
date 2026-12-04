@@ -9,7 +9,7 @@ export default function manifest() {
     display: "standalone",
     orientation: "portrait",
     background_color: "#ffffff",
-    theme_color: "#bfd0dc",
+    theme_color: "#ffffff",
     lang: "pt-BR",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

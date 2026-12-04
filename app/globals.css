@@ -6,13 +6,13 @@
   --bg-2: #f6f7f8;
   --surface: #ffffff;
   --surface-2: #f4f5f6;
-  --text: #15212b;
-  --text-2: #4d5d69;
-  --muted: #66737e; /* 4,8:1 em surface (antes #8796a1, 3:1) */
-  --line: #e3eaef;
-  --line-strong: #cfdbe2;
-  --ink: #142230; /* navy, nunca #000 */
-  --ink-2: #22344a;
+  --text: #1a1a1a;
+  --text-2: #555555;
+  --muted: #6b6b6b; /* 4,8:1 em surface (antes #8796a1, 3:1) */
+  --line: #e6e6e6;
+  --line-strong: #d4d4d4;
+  --ink: #1a1a1a; /* navy, nunca #000 */
+  --ink-2: #2b2b2b;
   --accent: #eaa55a; /* laranja suavizado (antes #ee9a30) */
   --accent-2: #f7d3a3;
   --accent-soft: #fdf1e1;
@@ -24,9 +24,9 @@
   --ok: #2f6b55;
   --ok-soft: #e7f3ee;
   /* paleta pastel padrão do portal */
-  --pastel: #cddbe5;
-  --pastel-2: #bfd0dc;
-  --pastel-ink: #3f5566;
+  --pastel: #ececec;
+  --pastel-2: #e0e0e0;
+  --pastel-ink: #4a4a4a;
   --solid: #587589; /* botões e abas ativas, 4,9:1 com branco */
   --solid-2: #4a6578;
   --peach: #fbe6cb;
@@ -35,8 +35,8 @@
   --radius: 14px;
   --radius-lg: 22px;
   --radius-xl: 30px;
-  --shadow: 0 18px 40px -24px rgba(32, 62, 84, 0.28);
-  --shadow-hover: 0 26px 50px -24px rgba(32, 62, 84, 0.36);
+  --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.28);
+  --shadow-hover: 0 26px 50px -24px rgba(0, 0, 0, 0.36);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --rail-w: 76px;
@@ -78,22 +78,22 @@ p { margin: 0; }
   position: sticky; top: 16px; height: calc(100dvh - 32px);
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 16px 0; border-radius: var(--radius-xl);
-  background: #111111; color: #d6d6d6;
-  border: 1px solid #111111;
-  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.45);
+  background: #ffffff; color: #5f5f5f;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.25);
   z-index: 20;
 }
 .rail .brand {
   width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 18px;
-  background: linear-gradient(135deg, var(--peach), var(--peach-2)); color: var(--peach-ink);
-  font-weight: 800; letter-spacing: -0.05em; font-size: 15px; text-decoration: none;
+  background: transparent; text-decoration: none;
   transition: transform .4s var(--spring);
 }
+.rail .brand img { width: 30px; height: 43px; display: block; }
 .rail .brand:hover { transform: rotate(-8deg) scale(1.06); }
 .rail nav { display: flex; flex-direction: column; gap: 6px; position: relative; }
 .rail-item {
   position: relative; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center;
-  color: #bdbdbd; text-decoration: none; transition: color .25s var(--ease), background .25s var(--ease), transform .35s var(--spring);
+  color: #6b6b6b; text-decoration: none; transition: color .25s var(--ease), background .25s var(--ease), transform .35s var(--spring);
 }
 .rail-item:hover { color: var(--peach-ink); background: var(--peach); box-shadow: 0 6px 14px -8px rgba(122, 74, 20, 0.3); transform: scale(1.06); }
 .rail-item.active { color: var(--peach-ink); background: linear-gradient(135deg, var(--peach), var(--peach-2)); box-shadow: 0 6px 14px -8px rgba(122, 74, 20, 0.35); }
@@ -187,7 +187,7 @@ th {
 }
 td { padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: middle; }
 tbody tr { transition: background .15s var(--ease); }
-tbody tr:hover td { background: #f7fafb; }
+tbody tr:hover td { background: #f7f7f7; }
 tr.selected td { background: var(--accent-soft) !important; }
 tr:last-child td { border-bottom: none; }
 
@@ -227,7 +227,7 @@ tr:last-child td { border-bottom: none; }
   position: sticky; bottom: 16px; z-index: 5;
   display: grid; grid-template-columns: auto auto minmax(200px, 280px) auto auto; align-items: flex-end; gap: 14px;
   background: linear-gradient(150deg, var(--pastel) 0%, var(--pastel-2) 100%); color: var(--text); padding: 14px 18px; border-radius: var(--radius-lg); margin-top: 14px;
-  box-shadow: 0 24px 48px -20px rgba(32, 62, 84, 0.4);
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.4);
   animation: rise .35s var(--ease) both;
 }
 .bulkbar .field > span { color: var(--pastel-ink); }

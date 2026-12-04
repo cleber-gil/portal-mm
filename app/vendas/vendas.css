@@ -1,5 +1,5 @@
 /* Módulo Painel de Vendas — estilos próprios, sempre sob .vendas para não vazar */
-.vendas { --track: #edf2f5; }
+.vendas { --track: #efefef; }
 .vendas .head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: 24px; }
 .vendas .head h1 { font-size: 28px; letter-spacing: -0.035em; margin-top: 10px; }
 .vendas .head p { color: var(--text-2); margin-top: 8px; max-width: 60ch; }
