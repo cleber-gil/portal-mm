@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { MODULES } from "@/lib/config/modules";
 import { logoutAction } from "@/app/actions";
 import { Icon } from "./icons";
@@ -43,7 +44,9 @@ export function RailNav({ user, active, className = "" }) {
   const allowed = MODULES.filter((m) => user.modules[m.id]);
   return (
     <aside className={`rail ${className}`} aria-label="Navegação">
-      <NavTracker />
+      <Suspense fallback={null}>
+        <NavTracker />
+      </Suspense>
       <Link href="/" className="brand" aria-label="Início" translate="no">
         <img src="/mm-emblema.webp" alt="Martha Medeiros" width="30" height="43" />
       </Link>
@@ -66,38 +69,66 @@ export function RailNav({ user, active, className = "" }) {
   );
 }
 
-// casca das páginas logadas: navegação + área principal
-export default function Shell({ user, active, children }) {
-  const current = MODULES.find((m) => m.id === active);
+// topo comum a todas as páginas: Voltar + marca, pílula de módulos (Início sempre presente) e usuário
+export function TopNav({ user, active }) {
+  const allowed = MODULES.filter((m) => user.modules[m.id]);
+  const manager = user.role === "admin" || user.role === "gestor";
   return (
-    <div className="app">
+    <header className="dash-top">
+      <div className="dash-left">
+        <BackButton />
+        <Link href="/" className="dash-brand" aria-label="Início">
+          <img src="/mm-emblema.webp" alt="" width="20" height="28" className="spark" />
+          <span translate="no">MARTHA MEDEIROS</span>
+        </Link>
+      </div>
+      <nav className="dash-nav" aria-label="Módulos">
+        <Link href="/" className={!active ? "active" : undefined} aria-current={!active ? "page" : undefined}>
+          <Icon name="inicio" size={15} /> Início
+        </Link>
+        {allowed.map((m) =>
+          m.type === "internal" ? (
+            <Link key={m.id} href={m.href} className={active === m.id ? "active" : undefined} aria-current={active === m.id ? "page" : undefined}>
+              <Icon name={m.id} size={15} /> {m.name.replace(" de Produtos", "").replace("Painel de ", "")}
+            </Link>
+          ) : (
+            <a key={m.id} href={m.href} target="_blank" rel="noreferrer">
+              <Icon name={m.id} size={15} /> {m.name.replace(" Vendas", "")}
+            </a>
+          )
+        )}
+        {manager ? (
+          <Link href="/configuracoes/usuarios" className={active === "config" ? "active" : undefined}>
+            <Icon name="usuarios" size={15} /> {user.role === "admin" ? "Usuários" : "Equipe"}
+          </Link>
+        ) : (
+          <Link href="/configuracoes/senha" className={active === "config" ? "active" : undefined}>
+            <Icon name="config" size={15} /> Minha senha
+          </Link>
+        )}
+      </nav>
+      <div className="dash-user">
+        <form action={logoutAction}>
+          <button type="submit" className="round" aria-label="Sair" title="Sair">
+            <Icon name="sair" size={16} />
+          </button>
+        </form>
+        <span className="avatar" title={`${user.name} · ${ROLE_NAME[user.role] || ""}`}>{initials(user.name)}</span>
+      </div>
+    </header>
+  );
+}
+
+// casca das páginas logadas: mesmo topo da tela inicial (computador) + barra inferior (celular)
+export default function Shell({ user, active, children }) {
+  return (
+    <div className="app app-top">
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
-      <RailNav user={user} active={active} />
+      <RailNav user={user} active={active} className="home-rail" />
       <div className="main">
-        <header className="appbar">
-          <div className="appbar-left">
-          <BackButton />
-          <div className="crumb">
-            <span>Portal MM</span>
-            {current || active === "config" ? (
-              <>
-                <span aria-hidden="true">/</span>
-                <b>{current ? current.name : "Configurações"}</b>
-              </>
-            ) : null}
-          </div>
-          </div>
-          <div className="userbox" title={user.email}>
-            <span className="who">
-              <b style={{ fontWeight: 600 }}>{user.name}</b>
-              <br />
-              <span className="muted small">{ROLE_NAME[user.role] || user.email}</span>
-            </span>
-            <span className="avatar">{initials(user.name)}</span>
-          </div>
-        </header>
+        <TopNav user={user} active={active} />
         <main className="page" id="conteudo" tabIndex={-1}>
           {children}
         </main>
