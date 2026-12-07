@@ -434,3 +434,9 @@ tr:last-child td { border-bottom: none; }
 
 /* selects: texto não estoura o campo; corta com reticências */
 select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; padding-right: 30px; }
+
+/* topo único (igual à tela inicial) em todas as páginas */
+.app.app-top { grid-template-columns: minmax(0, 1fr); }
+.dash-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.app-top .dash-top { margin: 0 0 18px; }
+@media (max-width: 760px) { .dash-left .back-btn { padding: 7px 10px; } .dash-left .dash-brand span { display: none; } }

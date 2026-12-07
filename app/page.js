@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "./_components/icons";
-import { RailNav } from "./_components/Shell";
+import { RailNav, TopNav } from "./_components/Shell";
 import { HeroGauge, DayBars, HalfGauge, DotColumns, MonthDial, StoreCompass } from "./_components/dash";
-import { logoutAction } from "./actions";
 import { requireUser, canAccess } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
 import { MODULES, PERMS } from "@/lib/config/modules";
 import { getMonthSales, getStockSnapshot, monthInfo } from "@/lib/home/data";
-import "./home.css";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -224,41 +222,7 @@ export default async function Home({ searchParams }) {
       {/* no celular a tela inicial usa a mesma barra inferior das outras telas */}
       <RailNav user={user} className="home-rail" />
       <div className="dash-frame">
-        <header className="dash-top">
-          <Link href="/" className="dash-brand" aria-label="Início">
-            <img src="/mm-emblema.webp" alt="" width="20" height="28" className="spark" />
-            <span translate="no">MARTHA MEDEIROS</span>
-          </Link>
-          <nav className="dash-nav" aria-label="Módulos">
-            <Link href="/" className="active" aria-current="page">
-              <Icon name="inicio" size={15} /> Início
-            </Link>
-            {allowed.map((m) =>
-              m.type === "internal" ? (
-                <Link key={m.id} href={m.href}>
-                  <Icon name={m.id} size={15} /> {m.name.replace(" de Produtos", "").replace("Painel de ", "")}
-                </Link>
-              ) : (
-                <a key={m.id} href={m.href} target="_blank" rel="noreferrer">
-                  <Icon name={m.id} size={15} /> {m.name.replace(" Vendas", "")}
-                </a>
-              )
-            )}
-            {manager ? (
-              <Link href="/configuracoes/usuarios">
-                <Icon name="usuarios" size={15} /> {user.role === "admin" ? "Usuários" : "Equipe"}
-              </Link>
-            ) : null}
-          </nav>
-          <div className="dash-user">
-            <form action={logoutAction}>
-              <button type="submit" className="round" aria-label="Sair" title="Sair">
-                <Icon name="sair" size={16} />
-              </button>
-            </form>
-            <span className="avatar" title={`${user.name} · ${ROLE_NAME[user.role] || ""}`}>{initials(user.name)}</span>
-          </div>
-        </header>
+        <TopNav user={user} />
 
         <main id="conteudo" tabIndex={-1} className={`dash-grid${sales ? "" : " no-sales"}`}>
           <section className="dash-hero">
