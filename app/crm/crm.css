@@ -1,0 +1,15 @@
+/* CRM embutido: ocupa a altura que sobra abaixo do topo do Portal */
+.crm-embed { display: flex; flex-direction: column; gap: 6px; }
+.crm-embed iframe {
+  width: 100%;
+  height: calc(100dvh - 150px);
+  min-height: 520px;
+  border: 0;
+  border-radius: var(--radius-xl, 24px);
+  background: transparent;
+}
+.crm-embed-fora { text-align: right; margin: 0 4px; }
+@media (max-width: 900px) {
+  /* celular: desconta a barra inferior do Portal */
+  .crm-embed iframe { height: calc(100dvh - 190px); min-height: 420px; border-radius: 18px; }
+}
