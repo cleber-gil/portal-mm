@@ -1,7 +1,7 @@
 import MobileCollapse from "../_components/MobileCollapse";
 import Shell from "../_components/Shell";
 import { Icon } from "../_components/icons";
-import { getReport, defaultDates, SCOPES } from "@/lib/sales/report";
+import { getReport, defaultDates } from "@/lib/sales/report";
 import { requireModule } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
 import VendasTabs from "./VendasTabs";
@@ -123,7 +123,7 @@ export default async function VendasPage({ searchParams }) {
   const client = searchParams?.client || "";
   const family = searchParams?.family || "";
   const seller = searchParams?.seller || "";
-  const scope = searchParams?.scope || "clientes";
+  const scope = "clientes"; // vendas entre matriz e filiais ficam sempre fora
 
   let report = null;
   let errorMsg = "";
@@ -146,16 +146,7 @@ export default async function VendasPage({ searchParams }) {
     ...(client ? { client } : {}),
     ...(family ? { family } : {}),
     ...(seller ? { seller } : {}),
-    ...(scope !== "clientes" ? { scope } : {}),
   }).toString();
-
-  // link para a mesma tela trocando só o escopo
-  const scopeHref = (id) => {
-    const q = new URLSearchParams({ start, end, ...(branch ? { branch } : {}), ...(collection ? { collection } : {}), ...(client ? { client } : {}), ...(family ? { family } : {}), ...(seller ? { seller } : {}) });
-    if (id !== "clientes") q.set("scope", id);
-    return `/vendas?${q.toString()}`;
-  };
-  const scopeName = SCOPES.find((x) => x.id === (report?.scope || scope))?.name;
 
   const topClients = report ? [...report.byClient].sort((a, b) => b.net - a.net).slice(0, 25) : [];
   const topProducts = report ? [...report.byProduct].sort((a, b) => b.quantity - a.quantity).slice(0, 40) : [];
@@ -227,13 +218,6 @@ export default async function VendasPage({ searchParams }) {
               </option>
             ))}
           </Select>
-          <Select id="scope" label="Tipo de venda" value={scope}>
-            {SCOPES.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </Select>
           <Select id="client" label="Cliente" value={client}>
             <option value="">Todos os clientes</option>
             {(report?.clientOptions || []).map((c) => (
@@ -268,22 +252,13 @@ export default async function VendasPage({ searchParams }) {
             </div>
           ) : (
             <>
-              {report.intercompany.count > 0 || report.scope !== "clientes" ? (
-                <div className={`alert ${report.scope === "clientes" ? "warn" : "info"}`} role="status" style={{ marginBottom: 24 }}>
+              {report.intercompany.count > 0 ? (
+                <div className="alert info" role="status" style={{ marginBottom: 24 }}>
                   <Icon name="grupo" />
                   <span>
-                    {report.scope === "clientes" ? (
-                      <>
-                        <b>{money(report.intercompany.net)}</b> em {num(report.intercompany.count)} vendas entre empresas do grupo
-                        ({report.intercompany.clients.slice(0, 2).join(", ")}
-                        {report.intercompany.clients.length > 2 ? "…" : ""}) estão <b>fora</b> destes números.{" "}
-                        <a href={scopeHref("grupo")}>Ver só essas</a> · <a href={scopeHref("todos")}>Ver tudo junto</a>
-                      </>
-                    ) : (
-                      <>
-                        Mostrando: <b>{scopeName}</b>. <a href={scopeHref("clientes")}>Voltar para vendas a clientes</a>
-                      </>
-                    )}
+                    <b>{money(report.intercompany.net)}</b> em {num(report.intercompany.count)} vendas entre matriz e filiais
+                    ({report.intercompany.clients.slice(0, 2).join(", ")}
+                    {report.intercompany.clients.length > 2 ? "…" : ""}) estão <b>fora</b> destes números.
                   </span>
                 </div>
               ) : null}
