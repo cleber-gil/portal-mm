@@ -321,6 +321,14 @@ export default async function NotasPage({ searchParams }) {
               </p>
             ) : null}
 
+            {r.grupo?.notas ? (
+              <div className="alert info" role="status" style={{ marginBottom: 16 }}>
+                <Icon name="grupo" />
+                <span>
+                  <b>{money0(r.grupo.liq)}</b> em {r.grupo.notas} notas entre matriz e filiais estão <b>fora</b> destes números.
+                </span>
+              </div>
+            ) : null}
             <section className="metrics kpis" aria-label="Resumo do período">
               <div className="metric primary">
                 <div className="value">{money0(t.liq)}</div>

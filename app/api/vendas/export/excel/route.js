@@ -14,7 +14,6 @@ export const GET = exportRoute("exportar_excel", "xlsx", async ({ report }) => {
     { header: "Filial", key: "branchName", width: 28 },
     { header: "Cliente", key: "personName", width: 32 },
     { header: "CPF/CNPJ", key: "document", width: 20 },
-    { header: "Entre empresas do grupo", key: "grupo", width: 12 },
     { header: "Referência", key: "referenceCode", width: 14 },
     { header: "Coleção", key: "collection", width: 10 },
     { header: "Família", key: "family", width: 18 },
@@ -27,7 +26,7 @@ export const GET = exportRoute("exportar_excel", "xlsx", async ({ report }) => {
     { header: "Líquido", key: "net", width: 14 },
   ];
   sheetVendas.getRow(1).font = { bold: true };
-  report.sales.forEach((s) => sheetVendas.addRow({ ...s, grupo: s.intercompany ? "Sim" : "" }));
+  report.sales.forEach((s) => sheetVendas.addRow(s));
   sheetVendas.getColumn("gross").numFmt = '"R$" #,##0.00';
   sheetVendas.getColumn("net").numFmt = '"R$" #,##0.00';
 
