@@ -23,6 +23,9 @@ export default async function DiagnosticoPage({ searchParams }) {
   const start = searchParams?.start || defaults.start;
   const end = searchParams?.end || defaults.end;
   const branch = searchParams?.branch || "";
+  // valor procurado (ex.: diferença de R$ 4.500): destaca as notas com esse total
+  const alvoTxt = searchParams?.alvo || "";
+  const alvo = Number(String(alvoTxt).replace(/\./g, "").replace(",", ".")) || 0;
 
   let data = null;
   let errorMsg = "";
@@ -66,6 +69,10 @@ export default async function DiagnosticoPage({ searchParams }) {
                 </option>
               ))}
             </select>
+          </div>
+          <div className="field">
+            <label htmlFor="alvo">Valor procurado (R$)</label>
+            <input id="alvo" name="alvo" inputMode="decimal" placeholder="ex.: 4500" defaultValue={alvoTxt} />
           </div>
           <button className="btn" type="submit">Consultar</button>
         </form>
@@ -173,6 +180,55 @@ export default async function DiagnosticoPage({ searchParams }) {
                       </tbody>
                     </table>
                   </div>
+                  <div className="section-title" style={{ marginTop: 24 }}>
+                    <h2>3. Nota a nota</h2>
+                    <span className="small muted">
+                      da maior para a menor{alvo ? ` · em destaque as de ${money(alvo)}` : ""} · cinza = cliente do grupo
+                    </span>
+                  </div>
+                  <div className="table-wrap" style={{ maxHeight: 640 }}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Data</th>
+                          <th>Filial</th>
+                          <th>Nota</th>
+                          <th>Série</th>
+                          <th>Situação</th>
+                          <th>Tipo</th>
+                          <th>Operação</th>
+                          <th>CFOP</th>
+                          <th>Cliente</th>
+                          <th>CPF/CNPJ</th>
+                          <th className="num">Total da nota</th>
+                          <th className="num">Valor dos itens</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {f.notes.slice(0, 3000).map((n, i) => (
+                          <tr
+                            key={i}
+                            className={n.group ? "muted-row" : undefined}
+                            style={alvo && (Math.abs(n.total - alvo) < 0.01 || Math.abs(n.items - alvo) < 0.01) ? { background: "#fff3b0" } : undefined}
+                          >
+                            <td>{n.date.split("-").reverse().join("/")}</td>
+                            <td className="small">{n.branch}</td>
+                            <td>{n.invoice}</td>
+                            <td>{n.serie}</td>
+                            <td>{n.status}</td>
+                            <td>{n.movement || "—"}</td>
+                            <td>{[n.operationCode, n.operationName].filter(Boolean).join(" · ") || "—"}</td>
+                            <td>{n.cfops.join(", ") || "—"}</td>
+                            <td>{n.client}{n.group ? " (grupo)" : ""}</td>
+                            <td className="small">{n.doc}</td>
+                            <td className="num">{money(n.total)}</td>
+                            <td className="num">{money(n.items)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {f.notes.length > 3000 ? <p className="small muted">Mostrando 3.000 de {num(f.notes.length)} notas. Escolha uma filial ou reduza o período.</p> : null}
                   <details style={{ marginTop: 8 }}>
                     <summary className="small">Campos que a API devolve</summary>
                     <p className="small"><b>Nota:</b> <code>{f.fields.join(", ")}</code></p>
