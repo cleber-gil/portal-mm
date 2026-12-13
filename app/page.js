@@ -23,6 +23,9 @@ function greeting() {
   if (h < 18) return "Boa tarde";
   return "Boa noite";
 }
+// atalhos da tela inicial (ordem e nome curto)
+const ORDEM = ["crm", "cadastro", "vendas", "estoque"];
+const CURTO = { crm: "CRM Vendas", cadastro: "Cadastro", vendas: "Vendas", estoque: "Estoque" };
 const initials = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
 
 // whole: o cartão inteiro é o link; senão só a seta do canto (e os itens internos levam a ações próprias)
@@ -234,6 +237,16 @@ export default async function Home({ searchParams }) {
               <p className="text-2">
                 {sales ? `Dia ${mi.today} de ${mi.daysInMonth}. Vendas a clientes, sem as vendas entre empresas do grupo; o medidor compara com o mês anterior.` : "Escolha um módulo para começar."}
               </p>
+              {allowed.length ? (
+                <nav className="quick" aria-label="Atalhos">
+                  {[...allowed].sort((x, y) => ORDEM.indexOf(x.id) - ORDEM.indexOf(y.id)).map((m) => (
+                    <Link key={m.id} href={m.href} className="quick-btn">
+                      <span className="quick-ic"><Icon name={m.id} size={18} /></span>
+                      <span>{CURTO[m.id] || m.name}</span>
+                    </Link>
+                  ))}
+                </nav>
+              ) : null}
               {denied ? (
                 <div className="alert error" style={{ marginTop: 12 }}>
                   <Icon name="erro" size={16} /> Você não tem acesso a esse módulo.

@@ -175,3 +175,11 @@
   .dash-user form { display: none; }
   .dash-page { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 }
+
+/* atalhos da tela inicial */
+.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; max-width: 380px; }
+.quick-btn { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.82); box-shadow: var(--shadow); color: inherit; text-decoration: none; font-weight: 500; font-size: 14px; transition: transform .15s var(--ease), box-shadow .15s var(--ease), background .15s; }
+.quick-btn:hover { transform: translateY(-2px); background: #fff; }
+.quick-btn:focus-visible { outline: 2px solid #ad6610; outline-offset: 2px; }
+.quick-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #fbefdc; color: #ad6610; flex: none; }
+@media (prefers-reduced-motion: reduce) { .quick-btn { transition: none; } .quick-btn:hover { transform: none; } }
