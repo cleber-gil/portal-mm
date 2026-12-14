@@ -103,8 +103,8 @@ export function ConversasWidget({ data, dias, gestor }) {
         <ul className="nh-list">
           {itens.map((c) => (
             <li key={c.telefone}>
-              <span className={`nh-av ${tom(c.nome)}`}>{iniciais(c.nome)}</span>
-              <span className="nh-meta"><b>{c.nome}</b><span>{c.texto ? `“${c.texto}”` : " "}</span></span>
+              <span className={`nh-av ${tom(c.nome)}`}>{iniciaisConversa(c)}</span>
+              <span className="nh-meta"><b>{nomeConversa(c)}</b><span>{c.texto ? `“${c.texto}”` : " "}</span></span>
               <span className={`nh-pill ${c.dias >= dias * 1.5 ? "red" : "amb"}`}>{c.dias} d</span>
               <a className="nh-wa" href={waLink(c.telefone)} target="_blank" rel="noreferrer" aria-label={`Responder ${nomeConversa(c)} no WhatsApp`}><Wa /></a>
             </li>
