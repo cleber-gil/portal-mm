@@ -2,302 +2,182 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "./_components/icons";
 import { RailNav, TopNav } from "./_components/Shell";
-import { HeroGauge, DayBars, HalfGauge, DotColumns, MonthDial, StoreCompass } from "./_components/dash";
+import { WidgetsSection, W, ConversasWidget, AniversariosWidget, NumerosWidget, FarolWidget } from "./_components/HomeWidgets";
 import { requireUser, canAccess } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
-import { MODULES, PERMS } from "@/lib/config/modules";
-import { getMonthSales, getStockSnapshot, monthInfo } from "@/lib/home/data";
+import { MODULES } from "@/lib/config/modules";
+import { getMonthSales, getStockSnapshot } from "@/lib/home/data";
+import { getCrmPainel } from "@/lib/crm/painel";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const ROLE_NAME = { admin: "Administrador", gestor: "Gestor", usuario: "Usuário" };
 const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const BRL_C = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 });
 const INT = new Intl.NumberFormat("pt-BR");
 const PCT = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
+const TZ = "America/Sao_Paulo";
 
 function greeting() {
-  const h = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }));
+  const h = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: TZ }));
   if (h < 12) return "Bom dia";
   if (h < 18) return "Boa tarde";
   return "Boa noite";
 }
-// atalhos da tela inicial (ordem e nome curto)
-const ORDEM = ["crm", "cadastro", "vendas", "estoque"];
-const CURTO = { crm: "CRM Vendas", cadastro: "Cadastro", vendas: "Vendas", estoque: "Estoque" };
-const initials = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
 
-// whole: o cartão inteiro é o link; senão só a seta do canto (e os itens internos levam a ações próprias)
-function Card({ title, href, whole = false, className = "", i = 0, children }) {
-  const head = (
-    <header>
-      <h2>{title}</h2>
-      {href ? (
-        whole ? (
-          <span className="dcard-go" aria-hidden="true"><Icon name="externo" size={15} /></span>
-        ) : (
-          <Link href={href} className="dcard-go" aria-label={`Abrir ${title}`}><Icon name="externo" size={15} /></Link>
-        )
-      ) : null}
-    </header>
-  );
-  if (href && whole) {
-    return (
-      <Link href={href} className={`dcard is-link ${className}`} style={{ "--i": i }} aria-label={title}>
-        {head}
-        {children}
-      </Link>
-    );
-  }
-  return (
-    <section className={`dcard ${className}`} style={{ "--i": i }}>
-      {head}
-      {children}
-    </section>
-  );
+// atalhos (no lugar dos favoritos): módulos liberados, na ordem de uso
+const ORDEM = ["crm", "vendas", "estoque", "cadastro"];
+const CURTO = { crm: "CRM Vendas", cadastro: "Cadastro", vendas: "Vendas", estoque: "Estoque" };
+const TOM = { crm: "t4", vendas: "t2", estoque: "t3", cadastro: "t1", config: "t6" };
+
+// ---------- widgets do CRM (uma chamada ao CRM por abertura, dividida em dois blocos) ----------
+const crmFalhou = (d) => d.error ? <W title="CRM"><p className="nh-empty">Não foi possível ler o CRM agora. Tente de novo em instantes.</p></W> : null;
+
+async function CrmBadge({ user }) {
+  const d = await getCrmPainel(user);
+  const n = d?.semRetorno?.total || 0;
+  return n ? <em className="nh-badge" aria-label={`${n} clientes sem resposta`}>{n > 99 ? "99+" : n}</em> : null;
 }
 
-function Stat({ label, value, unit, href, hint }) {
-  const inner = (
+async function CrmTop({ user, gestor }) {
+  const d = await getCrmPainel(user);
+  if (d.semCpf) {
+    return <W title="CRM"><p className="nh-empty">Seu usuário ainda não tem CPF de vendedora vinculado. Peça ao seu gestor para preencher em Usuários.</p></W>;
+  }
+  if (d.error) return crmFalhou(d);
+  return (
     <>
-      <span>{label}</span>
-      <b>
-        {value}
-        {unit ? <small>{unit}</small> : null}
-      </b>
-      {hint ? <em className="dstat-hint">{hint} →</em> : null}
+      <ConversasWidget data={d.semRetorno} dias={d.dias} gestor={gestor} />
+      <AniversariosWidget data={d.aniversarios} gestor={gestor} />
     </>
   );
-  return href ? <Link href={href} className="dstat is-link">{inner}</Link> : <div className="dstat">{inner}</div>;
 }
 
-const monthQ = (m) => `start=${m.month.start}&end=${m.month.end}`;
+async function CrmBottom({ user }) {
+  const d = await getCrmPainel(user);
+  if (d.error || d.semCpf || !d.numeros) return null;
+  return (
+    <>
+      <NumerosWidget numeros={d.numeros} />
+      {d.farol ? <FarolWidget farol={d.farol} /> : null}
+    </>
+  );
+}
 
-const Fail = ({ title, className, i }) => (
-  <Card title={title} className={className} i={i}>
-    <p className="small muted">Não foi possível ler a TOTVS agora. Tente de novo em instantes.</p>
-  </Card>
-);
-
-const Skel = ({ className, i, title }) => (
-  <Card title={title} className={className} i={i}>
-    <div className="skeleton" style={{ flex: 1, minHeight: 90, borderRadius: 14 }} />
-  </Card>
-);
-
-// ---------- blocos com dados (carregam em paralelo, a página abre na hora) ----------
-// medidor: quanto do total do mês anterior já foi vendido neste mês (0–100%); sem o mês anterior, o mês decorrido
-async function HeroData({ k }) {
+// ---------- vendas e estoque (resumo leve; o detalhe fica nos painéis) ----------
+async function VendasWidget({ k }) {
   const m = await getMonthSales(k);
-  if (m.error) return null;
-  const hasPrev = m.ofPrev != null;
-  const value = hasPrev ? m.ofPrev : m.elapsed;
-  const label = hasPrev ? `${Math.round(m.ofPrev * 100)}% do total de ${m.prev.label}` : `${Math.round(m.elapsed * 100)}% do mês decorrido`;
+  if (m.error) return <W title="Vendas do mês"><p className="nh-empty">Não foi possível ler a TOTVS agora.</p></W>;
+  const q = `start=${m.month.start}&end=${m.month.end}`;
+  const max = Math.max(...m.days.map((d) => d.net), 1);
   const vs = m.vsSamePeriod;
   return (
-    <div className="hero-figure">
-      <div className="gauge-wrap">
-        <HeroGauge value={value} label={label} />
-        <span className="gauge-cap">{hasPrev ? `% de ${m.prev.label}` : "% do mês"}</span>
+    <W
+      title={`Vendas de ${m.month.label}`}
+      badge={vs != null ? `${vs >= 0 ? "▲" : "▼"} ${PCT.format(Math.abs(vs))}` : null}
+      badgeTone={vs != null ? (vs >= 0 ? "grn" : "red") : ""}
+      footer={<Link href={`/vendas?${q}`}>Painel de vendas →</Link>}
+    >
+      <Link href={`/vendas?${q}`} className="nh-big">{BRL.format(m.net)}</Link>
+      {m.ofPrev != null ? (
+        <>
+          <div className="nh-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, m.ofPrev * 100)}%` }} /></div>
+          <span className="nh-mut small">{PCT.format(m.ofPrev)} de {m.prev.label} · projeção {BRL_C.format(m.projection)}</span>
+        </>
+      ) : (
+        <span className="nh-mut small">Projeção do mês {BRL_C.format(m.projection)}</span>
+      )}
+      <div className="nh-spark" aria-hidden="true">
+        {m.days.slice(0, m.month.today).map((d) => (
+          <i key={d.day} className={d.day === m.month.today ? "t" : ""} style={{ height: `${Math.max(4, (Math.max(d.net, 0) / max) * 100)}%` }} />
+        ))}
       </div>
-      <Link href={`/vendas?${monthQ(m)}`} className="hero-read is-link">
-        <span className="eyebrow">Vendido em {m.month.label}</span>
-        <b className="mono">{BRL.format(m.net)}</b>
-        {hasPrev ? (
-          <span className="text-2 small">
-            <b className="mono">{PCT.format(m.ofPrev)}</b> de {m.prev.label} ({BRL_C.format(m.prev.total)})
-          </span>
-        ) : null}
-        {vs != null ? (
-          <span className={`trend ${vs >= 0 ? "up" : "down"}`}>
-            {vs >= 0 ? "▲" : "▼"} {PCT.format(Math.abs(vs))} vs. 1–{m.month.today} de {m.prev.label}
-          </span>
-        ) : null}
-        <span className="text-2 small">
-          Projeção do mês <b className="mono">{BRL_C.format(m.projection)}</b>
-        </span>
-        <em className="dstat-hint">Ver vendas do mês →</em>
-      </Link>
-    </div>
+    </W>
   );
 }
 
-async function DaysCard({ k }) {
-  const m = await getMonthSales(k);
-  if (m.error) return <Fail title="Vendas por dia" className="c-days" i={1} />;
-  const maxNet = Math.max(...m.days.map((d) => d.net), 0);
-  const maxQty = Math.max(...m.days.map((d) => d.quantity), 0);
-  return (
-    <Card title="Vendas por dia" href={`/vendas?${monthQ(m)}`} whole className="c-days" i={1}>
-      <div className="days-wrap">
-        <span className="axis left mono">{INT.format(maxQty)}<br />pçs</span>
-        <DayBars days={m.days} today={m.month.today} />
-        <span className="axis right mono">{BRL_C.format(maxNet)}</span>
-      </div>
-      <div className="legend">
-        <span><i className="lg q" /> Peças</span>
-        <span><i className="lg n" /> Valor líquido</span>
-      </div>
-    </Card>
-  );
-}
-
-async function TopBranchCard({ k }) {
-  const m = await getMonthSales(k);
-  if (m.error) return <Fail title="Loja destaque" className="c-top" i={2} />;
-  const t = m.topBranch;
-  return (
-    <Card title="Loja destaque" href={t ? `/vendas?${monthQ(m)}&branch=${t.code}` : `/vendas?${monthQ(m)}`} whole className="c-top" i={2}>
-      <b className="big mono">{t ? PCT.format(t.share) : "—"}</b>
-      <HalfGauge value={t?.share || 0} center={t ? BRL_C.format(t.net) : "—"} sub={t ? t.name : "sem vendas"} />
-    </Card>
-  );
-}
-
-async function ReturnsCard({ k }) {
-  const m = await getMonthSales(k);
-  if (m.error) return <Fail title="Vendas sem devolução" className="c-ret" i={3} />;
-  const last = m.days.slice(0, m.month.today).slice(-10).map((d) => d.returns);
-  const totalReturns = last.reduce((a, b) => a + b, 0);
-  return (
-    <Card title="Vendas sem devolução" href={`/vendas?${monthQ(m)}`} whole className="c-ret" i={3}>
-      <b className="big mono">{PCT.format(1 - m.returnRate)}</b>
-      <DotColumns values={last} />
-      <span className="small muted">
-        Devoluções por dia · últimos {last.length} dias ({INT.format(totalReturns)})
-      </span>
-    </Card>
-  );
-}
-
-async function OverviewCard({ k }) {
-  const m = await getMonthSales(k);
-  if (m.error) return <Fail title="Resumo do mês" className="c-over" i={4} />;
-  return (
-    <Card title={`Resumo de ${m.month.label}`} href={`/vendas?${monthQ(m)}`} className="c-over" i={4}>
-      <div className="split">
-        <div className="stats">
-          <Stat label="Valor líquido" value={BRL_C.format(m.net)} href={`/vendas?${monthQ(m)}`} hint="Painel" />
-          <Stat label="Peças vendidas" value={INT.format(m.quantity)} unit="pçs" href={`/vendas?${monthQ(m)}#t-produtos`} hint="Produtos" />
-          <Stat label="Vendas" value={INT.format(m.count)} unit="un." href={`/vendas?${monthQ(m)}#t-clientes`} hint="Clientes" />
-          <Stat label="Ticket médio" value={BRL.format(m.ticket)} href={`/vendas?${monthQ(m)}#t-filial`} hint="Por filial" />
-        </div>
-        <Link href={`/vendas?${monthQ(m)}`} className="dial-link" aria-label="Ver vendas do mês"><MonthDial today={m.month.today} days={m.month.daysInMonth} /></Link>
-      </div>
-    </Card>
-  );
-}
-
-async function StockCard({ k }) {
+async function EstoqueWidget({ k }) {
   const s = await getStockSnapshot(k);
-  if (s.error) return <Fail title="Estoque nas lojas" className="c-stock" i={5} />;
+  if (s.error) return <W title="Estoque nas lojas"><p className="nh-empty">Não foi possível ler a TOTVS agora.</p></W>;
+  const v = (x) => (x == null ? "—" : INT.format(x));
   return (
-    <Card title="Estoque nas lojas" href="/estoque" className="c-stock" i={5}>
-      <div className="split">
-        <div className="stats">
-          <Stat label="Peças em loja" value={INT.format(s.pieces)} unit="pçs" href="/estoque?aba=lojas" hint="Saldo" />
-          <Stat label="Referências" value={INT.format(s.references)} unit="refs" href="/estoque?aba=lojas" hint="Produtos" />
-          <Stat label="Em condicional" value={s.conditionalPieces == null ? "—" : INT.format(s.conditionalPieces)} unit="pçs" href="/estoque?aba=condicional" hint="Condicional" />
-          <Stat label="Clientes c/ condicional" value={s.conditionalClients == null ? "—" : INT.format(s.conditionalClients)} href="/estoque?aba=condicional" hint="Cobrar" />
-        </div>
-        <StoreCompass stores={s.branches} hrefFor={(b) => `/estoque?aba=lojas&loja=${b.code}`} />
+    <W title="Estoque nas lojas" footer={<Link href="/estoque">Consulta de estoque →</Link>}>
+      <div className="nh-kv">
+        <Link href="/estoque?aba=lojas"><span>Peças em loja</span><b>{v(s.pieces)}</b></Link>
+        <Link href="/estoque?aba=lojas"><span>Referências</span><b>{v(s.references)}</b></Link>
+        <Link href="/estoque?aba=condicional"><span>Em condicional</span><b>{v(s.conditionalPieces)}</b></Link>
+        <Link href="/estoque?aba=condicional"><span>Clientes c/ condicional</span><b>{v(s.conditionalClients)}</b></Link>
       </div>
-    </Card>
+    </W>
   );
 }
+
+const Skel = ({ n = 1 }) => Array.from({ length: n }, (_, i) => <div key={i} className="nh-w nh-skel"><div className="skeleton" /></div>);
 
 export default async function Home({ searchParams }) {
   const user = await requireUser();
-  const allowed = MODULES.filter((m) => user.modules[m.id]);
-  const denied = searchParams?.negado;
+  const allowed = MODULES.filter((m) => user.modules[m.id]).sort((a, b) => ORDEM.indexOf(a.id) - ORDEM.indexOf(b.id));
   const vis = visibleBranches(user);
   const k = vis ? vis.join(",") : "";
   const sales = canAccess(user, "vendas");
   const stock = canAccess(user, "estoque");
+  const crm = canAccess(user, "crm");
   const manager = user.role === "admin" || user.role === "gestor";
-  const mi = monthInfo();
-  const today = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" });
+  const denied = searchParams?.negado;
+  const today = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: TZ });
+  const updated = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+  const tiles = [
+    ...allowed.map((m) => ({ id: m.id, href: m.href, label: CURTO[m.id] || m.name, icon: m.id })),
+    manager
+      ? { id: "config", href: "/configuracoes/usuarios", label: user.role === "admin" ? "Usuários" : "Equipe", icon: "usuarios" }
+      : { id: "config", href: "/configuracoes/senha", label: "Minha senha", icon: "config" },
+  ];
+  const nada = !crm && !sales && !stock;
 
   return (
-    <div className="dash-page">
+    <div className="dash-page nh-page">
       <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
-      {/* no celular a tela inicial usa a mesma barra inferior das outras telas */}
       <RailNav user={user} className="home-rail" />
       <div className="dash-frame">
         <TopNav user={user} />
-
-        <main id="conteudo" tabIndex={-1} className={`dash-grid${sales ? "" : " no-sales"}`}>
-          <section className="dash-hero">
-            <div className="hero-copy">
-              <span className="eyebrow">{today}</span>
-              <h1>
-                {greeting()}, <em>{user.name.split(" ")[0]}</em>.
-              </h1>
-              <p className="text-2">
-                {sales ? `Dia ${mi.today} de ${mi.daysInMonth}. Vendas a clientes, sem as vendas entre empresas do grupo; o medidor compara com o mês anterior.` : "Escolha um módulo para começar."}
-              </p>
-              {allowed.length ? (
-                <nav className="quick" aria-label="Atalhos">
-                  {[...allowed].sort((x, y) => ORDEM.indexOf(x.id) - ORDEM.indexOf(y.id)).map((m) => (
-                    <Link key={m.id} href={m.href} className="quick-btn">
-                      <span className="quick-ic"><Icon name={m.id} size={18} /></span>
-                      <span>{CURTO[m.id] || m.name}</span>
-                    </Link>
-                  ))}
-                </nav>
-              ) : null}
-              {denied ? (
-                <div className="alert error" style={{ marginTop: 12 }}>
-                  <Icon name="erro" size={16} /> Você não tem acesso a esse módulo.
-                </div>
-              ) : null}
-            </div>
-            {sales ? (
-              <Suspense fallback={<div className="hero-figure"><div className="skeleton" style={{ width: "62%", aspectRatio: "1", borderRadius: "50%" }} /></div>}>
-                <HeroData k={k} />
-              </Suspense>
-            ) : null}
-          </section>
-
-          {sales ? (
-            <>
-              <Suspense fallback={<Skel title="Vendas por dia" className="c-days" i={1} />}>
-                <DaysCard k={k} />
-              </Suspense>
-              <Suspense fallback={<Skel title="Loja destaque" className="c-top" i={2} />}>
-                <TopBranchCard k={k} />
-              </Suspense>
-              <Suspense fallback={<Skel title="Vendas sem devolução" className="c-ret" i={3} />}>
-                <ReturnsCard k={k} />
-              </Suspense>
-              <Suspense fallback={<Skel title="Resumo do mês" className="c-over" i={4} />}>
-                <OverviewCard k={k} />
-              </Suspense>
-            </>
-          ) : (
-            <section className="dcard c-mods" style={{ "--i": 1 }}>
-              <header><h2>Seus módulos</h2></header>
-              <div className="mods">
-                {allowed.length === 0 ? (
-                  <span className="text-2">Nenhum módulo liberado. Fale com o administrador.</span>
-                ) : (
-                  allowed.map((m) => (
-                    <a key={m.id} href={m.href} {...(m.type === "external" ? { target: "_blank", rel: "noreferrer" } : {})} className="mod">
-                      <span className="icon"><Icon name={m.id} size={18} /></span>
-                      <span><b>{m.name}</b><br /><span className="small muted">{PERMS.filter((p) => user.perms[m.id]?.[p.id]).map((p) => p.name).join(" · ")}</span></span>
-                    </a>
-                  ))
-                )}
-              </div>
-            </section>
-          )}
+        <main id="conteudo" tabIndex={-1} className="nh-wrap">
+          <p className="nh-hello">
+            {greeting()}, <b>{user.name.split(" ")[0]}</b>. <span className="nh-date">{today}</span>
+          </p>
 
           {stock ? (
-            <Suspense fallback={<Skel title="Estoque nas lojas" className="c-stock" i={5} />}>
-              <StockCard k={k} />
-            </Suspense>
+            <form action="/estoque" className="nh-search" role="search">
+              <Icon name="busca" size={18} />
+              <input name="busca" placeholder="Buscar referência, produto ou cliente no estoque…" aria-label="Buscar no estoque" autoComplete="off" enterKeyHint="search" />
+            </form>
           ) : null}
+
+          {denied ? (
+            <div className="alert error nh-denied"><Icon name="erro" size={16} /> Você não tem acesso a esse módulo.</div>
+          ) : null}
+
+          <nav className="nh-tiles" aria-label="Módulos">
+            {tiles.map((t) => (
+              <Link key={t.id} href={t.href} className="nh-tile">
+                <span className="nh-ic">
+                  <span className={TOM[t.id] || "t6"}><Icon name={t.icon} size={22} /></span>
+                  {t.id === "crm" ? <Suspense fallback={null}><CrmBadge user={user} /></Suspense> : null}
+                </span>
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+
+          {nada ? (
+            <p className="nh-empty center">Nenhum módulo com resumo liberado. Fale com o administrador se precisar de acesso.</p>
+          ) : (
+            <WidgetsSection updated={updated}>
+              {crm ? <Suspense fallback={<Skel n={2} />}><CrmTop user={user} gestor={manager} /></Suspense> : null}
+              {sales ? <Suspense fallback={<Skel />}><VendasWidget k={k} /></Suspense> : null}
+              {crm && manager ? <Suspense fallback={<Skel n={2} />}><CrmBottom user={user} /></Suspense> : null}
+              {stock ? <Suspense fallback={<Skel />}><EstoqueWidget k={k} /></Suspense> : null}
+            </WidgetsSection>
+          )}
         </main>
       </div>
     </div>

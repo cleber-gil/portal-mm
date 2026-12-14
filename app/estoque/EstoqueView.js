@@ -65,7 +65,7 @@ function Bars({ title, rows }) {
   );
 }
 
-export default function EstoqueView({ branches, restricted, canMatrix, initialView = "stores", initialBranch = "" }) {
+export default function EstoqueView({ branches, restricted, canMatrix, initialView = "stores", initialBranch = "", initialSearch = "" }) {
   const views = VIEWS.filter((v) => v.id !== "matrix" || canMatrix);
   const nameOf = useMemo(() => Object.fromEntries(branches.map((b) => [b.code, b.name])), [branches]);
   const colorOf = useMemo(() => Object.fromEntries(branches.map((b, i) => [b.code, STORE_COLORS[i % STORE_COLORS.length]])), [branches]);
@@ -74,7 +74,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [branch, setBranch] = useState(branches.some((b) => String(b.code) === String(initialBranch)) ? String(initialBranch) : "");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [color, setColor] = useState("");
   const [size, setSize] = useState("");
   const [open, setOpen] = useState(null);

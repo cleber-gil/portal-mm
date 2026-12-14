@@ -8,6 +8,7 @@ import "./estoque.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Estoque" };
 
+// ?busca= vem da busca da tela inicial
 // ?aba=lojas|matriz|consignacao|condicional e ?loja=<código> abrem a tela já filtrada (atalhos da tela inicial)
 const ABAS = { lojas: "stores", matriz: "matrix", consignacao: "consignment", condicional: "conditional" };
 
@@ -23,6 +24,7 @@ export default async function EstoquePage({ searchParams }) {
         canMatrix={allowed === null || allowed.includes(1)}
         initialView={ABAS[searchParams?.aba] || "stores"}
         initialBranch={searchParams?.loja || ""}
+        initialSearch={String(searchParams?.busca || "").slice(0, 80)}
       />
     </Shell>
   );
