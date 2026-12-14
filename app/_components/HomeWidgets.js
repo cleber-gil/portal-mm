@@ -9,6 +9,10 @@ const tom = (s) => TONS[[...String(s || "")].reduce((a, c) => a + c.charCodeAt(0
 const iniciais = (n) => String(n || "?").replace(/\(.*\)/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
 const primeiroNome = (n) => { const p = String(n || "").split(/\s+/)[0] || ""; return p.charAt(0) + p.slice(1).toLowerCase(); };
 const INT = new Intl.NumberFormat("pt-BR");
+// "5511958154434" -> "(11) 95815-4434"
+const fone = (t) => { const d = String(t || "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : t; };
+const nomeConversa = (c) => (/^\d+$/.test(String(c.nome || "")) ? fone(c.nome) : c.nome);
+const iniciaisConversa = (c) => (/^\d+$/.test(String(c.nome || "")) ? "#" : iniciais(c.nome));
 
 function waLink(tel, texto) {
   const d0 = String(tel || "").replace(/\D/g, "");
@@ -102,7 +106,7 @@ export function ConversasWidget({ data, dias, gestor }) {
               <span className={`nh-av ${tom(c.nome)}`}>{iniciais(c.nome)}</span>
               <span className="nh-meta"><b>{c.nome}</b><span>{c.texto ? `“${c.texto}”` : " "}</span></span>
               <span className={`nh-pill ${c.dias >= dias * 1.5 ? "red" : "amb"}`}>{c.dias} d</span>
-              <a className="nh-wa" href={waLink(c.telefone)} target="_blank" rel="noreferrer" aria-label={`Responder ${c.nome} no WhatsApp`}><Wa /></a>
+              <a className="nh-wa" href={waLink(c.telefone)} target="_blank" rel="noreferrer" aria-label={`Responder ${nomeConversa(c)} no WhatsApp`}><Wa /></a>
             </li>
           ))}
         </ul>
@@ -122,8 +126,8 @@ export function ConversasWidget({ data, dias, gestor }) {
         <ul className="nh-list">
           {itens.slice(0, 6).map((c) => (
             <li key={`${c.telefone}-${c.vendedora}`}>
-              <span className={`nh-av ${tom(c.nome)}`}>{iniciais(c.nome)}</span>
-              <span className="nh-meta"><b>{c.nome}</b><span>{c.texto ? `“${c.texto}”` : ""}{c.vendedora ? ` · ${primeiroNome(c.vendedora)}` : ""}</span></span>
+              <span className={`nh-av ${tom(c.nome)}`}>{iniciaisConversa(c)}</span>
+              <span className="nh-meta"><b>{nomeConversa(c)}</b><span>{c.texto ? `“${c.texto}”` : ""}{c.vendedora ? ` · ${primeiroNome(c.vendedora)}` : ""}</span></span>
               <span className={`nh-pill ${c.dias >= dias * 1.5 ? "red" : "amb"}`}>{c.dias} d</span>
             </li>
           ))}
@@ -237,13 +241,22 @@ export function NumerosWidget({ numeros }) {
 // ---------- farol de clientes (gestor) ----------
 export function FarolWidget({ farol }) {
   const f = farol.faixas || {};
-  const meses = (d) => (d >= 365 ? `${Math.round(d / 365)} ano${d >= 730 ? "s" : ""}+` : `${Math.round(d / 30)} meses+`);
+  // mesmo rótulo do CRM ("sem contato há 6 meses+")
+  const tempo = (v) => {
+    const d = Number(v);
+    if (!Number.isFinite(d)) return "—";
+    if (d < 31) return `${d} dias`;
+    if (d < 365) { const m = Math.floor(d / 30); return m === 1 ? "1 mês" : `${m} meses`; }
+    const a = +(d / 365).toFixed(1);
+    return `${String(a).replace(".", ",")} ${a === 1 ? "ano" : "anos"}`;
+  };
+  const meses = (d) => `${tempo(d)}+`;
   return (
     <W title="Clientes sem contato" footer={<Link href="/crm">Abrir carteira no CRM →</Link>}>
       <div className="nh-farol">
-        <Link href="/crm" className="t3"><b>{INT.format(farol.verde || 0)}</b><span>{meses(f.verde || 180)}</span></Link>
-        <Link href="/crm" className="t1"><b>{INT.format(farol.amarelo || 0)}</b><span>{meses(f.amarelo || 365)}</span></Link>
-        <Link href="/crm" className="t5"><b>{INT.format(farol.vermelho || 0)}</b><span>{meses(f.vermelho || 730)}</span></Link>
+        <Link href="/crm" className="t3"><b>{INT.format(farol.verde || 0)}</b><span>{meses(f.verde)}</span></Link>
+        <Link href="/crm" className="t1"><b>{INT.format(farol.amarelo || 0)}</b><span>{meses(f.amarelo)}</span></Link>
+        <Link href="/crm" className="t5"><b>{INT.format(farol.vermelho || 0)}</b><span>{meses(f.vermelho)}</span></Link>
       </div>
       <div className="nh-kv">
         <div><span>Nunca compraram</span><b>{INT.format(farol.nunca || 0)}</b></div>

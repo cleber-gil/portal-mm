@@ -246,7 +246,8 @@
 .nh-list li { display: flex; align-items: center; gap: 10px; padding: 8px 6px; margin: 0 -6px; border-radius: 10px; transition: background .15s; }
 .nh-list li + li { border-top: 1px solid #f0f0f0; }
 .nh-list li:hover { background: #f7f7f9; }
-.nh-scroll { max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.nh-scroll { max-height: 300px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding: 0 6px; margin: 0 -6px; }
+.nh-scroll li { margin: 0; }
 .nh-av { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
 .nh-meta { flex: 1; min-width: 0; }
 .nh-meta b { display: block; font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
