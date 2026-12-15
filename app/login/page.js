@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import AuthForm from "../_components/AuthForm";
 import AuthLayout from "../_components/AuthLayout";
@@ -15,7 +16,8 @@ export default async function LoginPage() {
     setupNeeded = (await userCount()) === 0;
   } catch (e) {
     if (e?.digest?.startsWith?.("NEXT_REDIRECT")) throw e;
-    dbError = e.message || String(e);
+    console.error("login page:", e);
+    dbError = "O portal está com instabilidade para acessar o banco. Tente de novo em instantes.";
   }
   if (setupNeeded) redirect("/setup");
 
@@ -30,6 +32,11 @@ export default async function LoginPage() {
           { name: "password", label: "Senha", type: "password", autoComplete: "current-password" },
         ]}
       />
+      <p className="small" style={{ textAlign: "center", margin: 0 }}>
+        <Link href="/esqueci-senha" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>
+          Esqueci minha senha
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

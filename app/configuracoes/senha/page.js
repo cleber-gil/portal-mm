@@ -3,6 +3,7 @@ import Shell from "../../_components/Shell";
 import ConfigTabs from "../ConfigTabs";
 import PasswordForm from "./PasswordForm";
 import { currentUser } from "@/lib/core/auth";
+import { logoutAllAction } from "../../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Minha senha" };
@@ -33,6 +34,20 @@ export default async function MyPasswordPage() {
         <div className="panel">
           <PasswordForm forced={forced} />
         </div>
+        {forced ? null : (
+          <div className="panel stack" style={{ maxWidth: 520 }}>
+            <div>
+              <b>Sair de todos os dispositivos</b>
+              <p className="muted small" style={{ marginTop: 4 }}>
+                Encerra o acesso no celular, em outros computadores e aqui. Use se perdeu um aparelho ou
+                acha que alguém entrou com a sua senha. Trocar a senha já faz isso nos outros aparelhos.
+              </p>
+            </div>
+            <form action={logoutAllAction}>
+              <button className="btn secondary" type="submit">Sair de todos os dispositivos</button>
+            </form>
+          </div>
+        )}
       </div>
     </Shell>
   );
