@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { login, logout, hashPassword, userCount, currentUser, revokeSessions } from "@/lib/core/auth";
+import { login, logout, hashPassword, userCount, currentUser, revokeSessions, clientIp } from "@/lib/core/auth";
 import { sql, ensureSchema, audit } from "@/lib/core/db";
 
 export async function loginAction(_prev, formData) {
@@ -50,4 +50,37 @@ export async function setupAction(_prev, formData) {
     VALUES (${name}, ${email}, ${await hashPassword(password)}, 'admin', TRUE)`;
   await login(email, password);
   redirect("/");
+}
+
+// "Esqueci minha senha": registra o pedido para o admin/gestor do usuário.
+// A resposta é sempre a mesma, exista ou não o login (não revela quem tem conta).
+const RESET_SENT = {
+  ok: "Pedido enviado. O administrador (ou o seu gestor) vai gerar uma senha temporária e passar para você.",
+};
+
+export async function forgotPasswordAction(_prev, formData) {
+  const login = String(formData.get("login") || "").trim().toLowerCase();
+  if (!login) return { error: "Informe o seu usuário ou e-mail." };
+  if (login.length > 200) return RESET_SENT;
+  try {
+    await ensureSchema();
+    const db = sql();
+    const ip = clientIp();
+    // no máximo 10 pedidos por IP por hora
+    const [{ n }] = await db`SELECT count(*)::int AS n FROM password_reset_requests
+      WHERE ip = ${ip} AND created_at > now() - interval '1 hour'`;
+    if (ip && n >= 10) return RESET_SENT;
+    const [user] = await db`SELECT id, active FROM users WHERE lower(email) = ${login}`;
+    if (!user || !user.active) return RESET_SENT;
+    // um pedido aberto por usuário basta
+    const [open] = await db`SELECT id FROM password_reset_requests WHERE user_id = ${user.id} AND resolved_at IS NULL`;
+    if (!open) {
+      await db`INSERT INTO password_reset_requests (user_id, ip) VALUES (${user.id}, ${ip})`;
+      await audit(user.id, "admin", "pedido_nova_senha", { userId: user.id, ip });
+    }
+  } catch (e) {
+    console.error("esqueci-senha:", e);
+    return { error: "Não foi possível registrar o pedido agora. Tente de novo em instantes." };
+  }
+  return RESET_SENT;
 }

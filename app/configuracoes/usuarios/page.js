@@ -40,6 +40,16 @@ export default async function UsersPage({ searchParams }) {
   }
   const brsBy = {};
   for (const r of brs) (brsBy[r.user_id] ||= []).push(r.branch_code);
+  // pedidos de "Esqueci minha senha" em aberto (admin vê todos; gestor, só os da equipe)
+  const resetRequests = admin
+    ? await db`SELECT r.user_id, max(r.created_at) AS created_at, u.name, u.email
+        FROM password_reset_requests r JOIN users u ON u.id = r.user_id
+        WHERE r.resolved_at IS NULL AND u.active AND u.id <> ${actor.id}
+        GROUP BY r.user_id, u.name, u.email ORDER BY max(r.created_at)`
+    : await db`SELECT r.user_id, max(r.created_at) AS created_at, u.name, u.email
+        FROM password_reset_requests r JOIN users u ON u.id = r.user_id
+        WHERE r.resolved_at IS NULL AND u.active AND u.manager_id = ${actor.id} AND u.role = 'usuario'
+        GROUP BY r.user_id, u.name, u.email ORDER BY max(r.created_at)`;
   const managers = admin ? await db`SELECT id, name FROM users WHERE role = 'gestor' AND active ORDER BY name` : [];
 
   const branchesLabel = (u) => {
@@ -70,6 +80,25 @@ export default async function UsersPage({ searchParams }) {
         {searchParams?.salvo ? (
           <div className="alert success" role="status">
             Alterações salvas.
+          </div>
+        ) : null}
+
+        {resetRequests.length ? (
+          <div className="alert warn stack" role="status" style={{ display: "block" }}>
+            <b>
+              {resetRequests.length === 1 ? "1 pedido" : `${resetRequests.length} pedidos`} de “Esqueci minha senha”
+            </b>
+            <p className="small" style={{ margin: "4px 0 10px" }}>
+              Confirme com a pessoa (WhatsApp ou pessoalmente) antes de passar a senha temporária.
+            </p>
+            {resetRequests.map((r) => (
+              <div key={r.user_id} className="row" style={{ alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 6 }}>
+                <span>
+                  <b>{r.name}</b> <span className="muted small">({r.email}) · pedido em {fmt(r.created_at)}</span>
+                </span>
+                <ResetPassword userId={r.user_id} userName={r.name} compact />
+              </div>
+            ))}
           </div>
         ) : null}
 

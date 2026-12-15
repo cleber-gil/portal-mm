@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import AuthForm from "../_components/AuthForm";
 import AuthLayout from "../_components/AuthLayout";
@@ -31,6 +32,11 @@ export default async function LoginPage() {
           { name: "password", label: "Senha", type: "password", autoComplete: "current-password" },
         ]}
       />
+      <p className="small" style={{ textAlign: "center", margin: 0 }}>
+        <Link href="/esqueci-senha" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>
+          Esqueci minha senha
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

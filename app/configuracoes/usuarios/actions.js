@@ -137,6 +137,10 @@ export async function updateUserAction(_prev, formData) {
   }
   // senha trocada ou usuário desativado: derruba as sessões abertas dele
   if (password || !active) await revokeSessions(id);
+  if (password) {
+    await db`UPDATE password_reset_requests SET resolved_at = now(), resolved_by = ${actor.id}
+      WHERE user_id = ${id} AND resolved_at IS NULL`;
+  }
   await saveGrant(id, grant);
   // se deixou de ser gestor, a equipe dele fica sem responsável (volta para o admin)
   if (target.role === "gestor" && grant.role !== "gestor") {
@@ -162,6 +166,8 @@ export async function resetPasswordAction(_prev, formData) {
   await db`UPDATE users SET password_hash = ${await hashPassword(temp)}, must_change_password = TRUE,
     password_changed_at = now() WHERE id = ${id}`;
   await revokeSessions(id);
+  await db`UPDATE password_reset_requests SET resolved_at = now(), resolved_by = ${actor.id}
+    WHERE user_id = ${id} AND resolved_at IS NULL`;
   await audit(actor.id, "admin", "redefinir_senha", { userId: id, email: target.email });
   revalidatePath("/configuracoes/usuarios");
   return { ok: true, temp, name: target.name, login: target.email };
