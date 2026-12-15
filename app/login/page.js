@@ -15,7 +15,8 @@ export default async function LoginPage() {
     setupNeeded = (await userCount()) === 0;
   } catch (e) {
     if (e?.digest?.startsWith?.("NEXT_REDIRECT")) throw e;
-    dbError = e.message || String(e);
+    console.error("login page:", e);
+    dbError = "O portal está com instabilidade para acessar o banco. Tente de novo em instantes.";
   }
   if (setupNeeded) redirect("/setup");
 

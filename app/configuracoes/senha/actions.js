@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { currentUser, checkPassword, hashPassword } from "@/lib/core/auth";
+import { currentUser, checkPassword, hashPassword, revokeSessions, startSession } from "@/lib/core/auth";
 import { sql, audit } from "@/lib/core/db";
 
 // troca da própria senha (vale para todos, inclusive administrador)
@@ -20,6 +20,9 @@ export async function changeOwnPasswordAction(_prev, formData) {
 
   await sql()`UPDATE users SET password_hash = ${await hashPassword(next)}, must_change_password = FALSE,
     password_changed_at = now() WHERE id = ${user.id}`;
+  // quem tinha a senha antiga (outro aparelho) cai fora; este aparelho continua logado
+  await revokeSessions(user.id);
+  await startSession(user.id);
   await audit(user.id, "admin", "trocar_propria_senha", { userId: user.id, eraTemporaria: !!user.must_change_password });
   if (user.must_change_password) redirect("/");
   return { ok: "Senha alterada." };

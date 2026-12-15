@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireManager, hashPassword, temporaryPassword } from "@/lib/core/auth";
+import { requireManager, hashPassword, temporaryPassword, revokeSessions } from "@/lib/core/auth";
 import { sql, ensureSchema, audit } from "@/lib/core/db";
 import { MODULES, PERM_IDS } from "@/lib/config/modules";
 import { canManageTarget, isAdmin, sanitizeGrant } from "@/lib/core/access";
@@ -135,6 +135,8 @@ export async function updateUserAction(_prev, formData) {
     await db`UPDATE users SET password_hash = ${await hashPassword(password)}, must_change_password = TRUE,
       password_changed_at = now() WHERE id = ${id}`;
   }
+  // senha trocada ou usuário desativado: derruba as sessões abertas dele
+  if (password || !active) await revokeSessions(id);
   await saveGrant(id, grant);
   // se deixou de ser gestor, a equipe dele fica sem responsável (volta para o admin)
   if (target.role === "gestor" && grant.role !== "gestor") {
@@ -159,6 +161,7 @@ export async function resetPasswordAction(_prev, formData) {
   const temp = temporaryPassword();
   await db`UPDATE users SET password_hash = ${await hashPassword(temp)}, must_change_password = TRUE,
     password_changed_at = now() WHERE id = ${id}`;
+  await revokeSessions(id);
   await audit(actor.id, "admin", "redefinir_senha", { userId: id, email: target.email });
   revalidatePath("/configuracoes/usuarios");
   return { ok: true, temp, name: target.name, login: target.email };

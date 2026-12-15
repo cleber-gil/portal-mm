@@ -1,24 +1,38 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { login, logout, hashPassword, userCount } from "@/lib/core/auth";
-import { sql, ensureSchema } from "@/lib/core/db";
+import { login, logout, hashPassword, userCount, currentUser, revokeSessions } from "@/lib/core/auth";
+import { sql, ensureSchema, audit } from "@/lib/core/db";
 
 export async function loginAction(_prev, formData) {
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
   if (!email || !password) return { error: "Informe usuário (ou e-mail) e senha." };
-  let ok = false;
+  if (email.length > 200 || password.length > 200) return { error: "Usuário ou senha inválidos." };
+  let res;
   try {
-    ok = await login(email, password);
+    res = await login(email, password);
   } catch (e) {
-    return { error: e.message || "Erro ao entrar." };
+    // detalhe técnico só no log do servidor, nunca na tela
+    console.error("login:", e);
+    return { error: "Não foi possível entrar agora. Tente de novo em instantes." };
   }
-  if (!ok) return { error: "Usuário ou senha inválidos." };
+  if (!res.ok) return { error: res.error };
   redirect("/");
 }
 
 export async function logoutAction() {
+  logout();
+  redirect("/login");
+}
+
+// encerra a sessão em todos os dispositivos (celular, outro computador etc.)
+export async function logoutAllAction() {
+  const user = await currentUser();
+  if (user) {
+    await revokeSessions(user.id);
+    await audit(user.id, "admin", "sair_todos_dispositivos", { userId: user.id });
+  }
   logout();
   redirect("/login");
 }
