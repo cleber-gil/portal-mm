@@ -4,6 +4,9 @@ import { MODULES } from "@/lib/config/modules";
 import { logoutAction } from "@/app/actions";
 import { Icon } from "./icons";
 import BackButton, { NavTracker } from "./BackButton";
+import JocaFab from "./joca/JocaFab";
+import JocaAvatar from "./joca/JocaAvatar";
+import { jocaEnabled } from "@/lib/joca/config";
 
 const ROLE_NAME = { admin: "Administrador", gestor: "Gestor", usuario: "Usuário" };
 
@@ -105,6 +108,11 @@ export function TopNav({ user, active }) {
             </a>
           )
         )}
+        {jocaEnabled() ? (
+          <Link href="/joca" className={`dash-joca${active === "joca" ? " active" : ""}`} aria-current={active === "joca" ? "page" : undefined}>
+            <JocaAvatar size={18} /> Joca
+          </Link>
+        ) : null}
         {manager ? (
           <Link href="/configuracoes/usuarios" className={active === "config" ? "active" : undefined}>
             <Icon name="usuarios" size={15} /> {user.role === "admin" ? "Usuários" : "Equipe"}
@@ -144,6 +152,7 @@ export default function Shell({ user, active, children }) {
           {children}
         </main>
       </div>
+      {jocaEnabled() ? <JocaFab firstName={user.name.split(" ")[0]} /> : null}
     </div>
   );
 }

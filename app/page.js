@@ -4,6 +4,8 @@ import { Icon } from "./_components/icons";
 import { RailNav, TopNav } from "./_components/Shell";
 import { WidgetsSection, W, ConversasWidget, AniversariosWidget, NumerosWidget, FarolWidget } from "./_components/HomeWidgets";
 import { requireUser, canAccess } from "@/lib/core/auth";
+import JocaFab from "./_components/joca/JocaFab";
+import { jocaEnabled } from "@/lib/joca/config";
 import { visibleBranches } from "@/lib/core/access";
 import { MODULES } from "@/lib/config/modules";
 import { getMonthSales, getStockSnapshot } from "@/lib/home/data";
@@ -193,6 +195,7 @@ export default async function Home({ searchParams }) {
           )}
         </main>
       </div>
+      {jocaEnabled() ? <JocaFab firstName={user.name.split(" ")[0]} /> : null}
     </div>
   );
 }
