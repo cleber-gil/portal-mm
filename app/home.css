@@ -318,3 +318,9 @@
 }
 @media (hover: none) { .nh-tile:hover .nh-ic, .nh-farol a:hover { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .nh-w, .nh-badge, .nh-bar i, .nh-dot.off { animation: none; } .nh-tile .nh-ic, .nh-parab, .nh-farol a { transition: none; } }
+
+/* contador de pedidos de nova senha no menu */
+.nav-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 999px;
+  background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; font-style: normal; line-height: 1; }
+.rail-item { position: relative; }
+.rail-badge { position: absolute; top: 4px; right: 4px; margin: 0; }

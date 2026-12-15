@@ -156,12 +156,25 @@ export default async function Home({ searchParams }) {
             <div className="alert error nh-denied"><Icon name="erro" size={16} /> Você não tem acesso a esse módulo.</div>
           ) : null}
 
+          {manager && user.pendingResets ? (
+            <Link href="/configuracoes/usuarios" className="alert warn nh-denied" style={{ textDecoration: "none" }}>
+              <Icon name="usuarios" size={16} />
+              <span>
+                <b>{user.pendingResets === 1 ? "1 pessoa pediu" : `${user.pendingResets} pessoas pediram`} nova senha</b> em “Esqueci minha senha”.
+                {" "}<u>Ver e redefinir</u>
+              </span>
+            </Link>
+          ) : null}
+
           <nav className="nh-tiles" aria-label="Módulos">
             {tiles.map((t) => (
               <Link key={t.id} href={t.href} className="nh-tile">
                 <span className="nh-ic">
                   <span className={TOM[t.id] || "t6"}><Icon name={t.icon} size={22} /></span>
                   {t.id === "crm" ? <Suspense fallback={null}><CrmBadge user={user} /></Suspense> : null}
+                  {t.id === "config" && user.pendingResets ? (
+                    <em className="nh-badge" aria-label={`${user.pendingResets} pedido(s) de nova senha`}>{user.pendingResets}</em>
+                  ) : null}
                 </span>
                 {t.label}
               </Link>

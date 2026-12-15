@@ -16,10 +16,11 @@ function initials(name) {
     .join("");
 }
 
-function RailItem({ href, label, short, icon, active, external }) {
+function RailItem({ href, label, short, icon, active, external, badge = 0 }) {
   const content = (
     <>
       <Icon name={icon} size={20} />
+      {badge ? <em className="nav-badge rail-badge" aria-hidden="true">{badge > 99 ? "99+" : badge}</em> : null}
       {external ? <Icon name="externo" size={10} className="ext" /> : null}
       <span className="tip">{label}</span>
       <span className="lbl" aria-hidden="true">{short || label}</span>
@@ -55,7 +56,14 @@ export function RailNav({ user, active, className = "" }) {
         {allowed.map((m) => (
           <RailItem key={m.id} href={m.href} label={m.name} short={SHORT[m.id]} icon={m.id} active={active === m.id} external={m.type === "external"} />
         ))}
-        <RailItem href="/configuracoes" label="Configurações" short="Config." icon="config" active={active === "config"} />
+        <RailItem
+          href={user.pendingResets ? "/configuracoes/usuarios" : "/configuracoes"}
+          label={user.pendingResets ? `Configurações (${user.pendingResets} pedido(s) de nova senha)` : "Configurações"}
+          short="Config."
+          icon="config"
+          active={active === "config"}
+          badge={user.pendingResets}
+        />
       </nav>
       <span className="spacer" />
       <form action={logoutAction}>
@@ -100,6 +108,9 @@ export function TopNav({ user, active }) {
         {manager ? (
           <Link href="/configuracoes/usuarios" className={active === "config" ? "active" : undefined}>
             <Icon name="usuarios" size={15} /> {user.role === "admin" ? "Usuários" : "Equipe"}
+            {user.pendingResets ? (
+              <em className="nav-badge" aria-label={`${user.pendingResets} pedido(s) de nova senha`}>{user.pendingResets}</em>
+            ) : null}
           </Link>
         ) : (
           <Link href="/configuracoes/senha" className={active === "config" ? "active" : undefined}>
