@@ -64,14 +64,14 @@ export function RailNav({ user, active, className = "" }) {
         {allowed.map((m) => (
           <RailItem key={m.id} href={m.href} label={m.name} short={SHORT[m.id]} icon={m.id} active={active === m.id} external={m.type === "external"} />
         ))}
-        <RailItem
+        {solo ? null : <RailItem
           href={user.pendingResets ? "/configuracoes/usuarios" : "/configuracoes"}
           label={user.pendingResets ? `Configurações (${user.pendingResets} pedido(s) de nova senha)` : "Configurações"}
           short="Config."
           icon="config"
           active={active === "config"}
           badge={user.pendingResets}
-        />
+        />}
       </nav>
       <span className="spacer" />
       <form action={logoutAction}>
@@ -123,7 +123,7 @@ export function TopNav({ user, active }) {
               <em className="nav-badge" aria-label={`${user.pendingResets} pedido(s) de nova senha`}>{user.pendingResets}</em>
             ) : null}
           </Link>
-        ) : (
+        ) : solo ? null : (
           <Link href="/configuracoes/senha" className={active === "config" ? "active" : undefined}>
             <Icon name="config" size={15} /> Minha senha
           </Link>
