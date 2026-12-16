@@ -60,7 +60,7 @@ export function RailNav({ user, active, className = "" }) {
         <img src="/mm-emblema.webp" alt="Martha Medeiros" width="30" height="43" />
       </Link>
       <nav aria-label="Módulos">
-        {solo ? null : <RailItem href="/" label="Início" icon="inicio" active={!active} />}
+        {user.role !== "admin" && user.role !== "gestor" ? null : <RailItem href="/" label="Início" icon="inicio" active={!active} />}
         {allowed.map((m) => (
           <RailItem key={m.id} href={m.href} label={m.name} short={SHORT[m.id]} icon={m.id} active={active === m.id} external={m.type === "external"} />
         ))}
@@ -123,11 +123,7 @@ export function TopNav({ user, active }) {
               <em className="nav-badge" aria-label={`${user.pendingResets} pedido(s) de nova senha`}>{user.pendingResets}</em>
             ) : null}
           </Link>
-        ) : solo ? null : (
-          <Link href="/configuracoes/senha" className={active === "config" ? "active" : undefined}>
-            <Icon name="config" size={15} /> Minha senha
-          </Link>
-        )}
+        ) : null /* quem não é gestor não tem botão de senha: troca obrigatória e "Esqueci minha senha" cobrem */}
       </nav>
       <div className="dash-user">
         <form action={logoutAction}>
