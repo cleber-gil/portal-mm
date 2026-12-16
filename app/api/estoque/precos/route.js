@@ -15,6 +15,11 @@ export async function GET(request) {
   const refs = [...new Set((sp.get("refs") || "").split(",").map((r) => r.trim()).filter(Boolean))].slice(0, 60);
   if (!refs.length) return NextResponse.json({ priceName: null, prices: {} });
   try {
+    // diagnóstico de desempenho (admin): ?diag=1&b=5,6&promo=0
+    if (sp.get("diag") && user.role === "admin") {
+      const b = (sp.get("b") || "5").split(",").map(Number).filter(Boolean);
+      return NextResponse.json(await pricesForRefs(refs, scope, { branches: b, promo: sp.get("promo") !== "0" }));
+    }
     return NextResponse.json(await pricesForRefs(refs, scope));
   } catch (e) {
     return NextResponse.json({ error: e.message || "Erro ao consultar preços na TOTVS" }, { status: 502 });
