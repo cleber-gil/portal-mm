@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { rememberOldPassword } from "@/lib/core/passwords";
 import { redirect } from "next/navigation";
 import { requireManager, hashPassword, temporaryPassword, revokeSessions } from "@/lib/core/auth";
 import { sql, ensureSchema, audit } from "@/lib/core/db";
@@ -132,6 +133,7 @@ export async function updateUserAction(_prev, formData) {
 
   await db`UPDATE users SET name = ${name}, active = ${active}, crm_cpf = ${wanted.crmCpf} WHERE id = ${id}`;
   if (password) {
+    await rememberOldPassword(id);
     await db`UPDATE users SET password_hash = ${await hashPassword(password)}, must_change_password = TRUE,
       password_changed_at = now() WHERE id = ${id}`;
   }
@@ -163,6 +165,7 @@ export async function resetPasswordAction(_prev, formData) {
   if (!canManageTarget(actor, target)) return { error: "Este usuário não é da sua equipe." };
 
   const temp = temporaryPassword();
+  await rememberOldPassword(id);
   await db`UPDATE users SET password_hash = ${await hashPassword(temp)}, must_change_password = TRUE,
     password_changed_at = now() WHERE id = ${id}`;
   await revokeSessions(id);

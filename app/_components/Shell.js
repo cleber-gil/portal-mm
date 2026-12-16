@@ -41,8 +41,16 @@ function RailItem({ href, label, short, icon, active, external, badge = 0 }) {
 const SHORT = { cadastro: "Cadastro", vendas: "Vendas", estoque: "Estoque", crm: "CRM" };
 
 // navegação única: trilho lateral no computador, barra inferior com rótulos no celular
-export function RailNav({ user, active, className = "" }) {
+// usuário com um módulo só (ex.: vendedora só com CRM): sem Início nem lista de módulos, ele já entra direto no módulo
+export function soloModule(user) {
+  if (user.role === "admin" || user.role === "gestor") return null;
   const allowed = MODULES.filter((m) => user.modules[m.id]);
+  return allowed.length === 1 ? allowed[0] : null;
+}
+
+export function RailNav({ user, active, className = "" }) {
+  const solo = soloModule(user);
+  const allowed = solo ? [] : MODULES.filter((m) => user.modules[m.id]);
   return (
     <aside className={`rail ${className}`} aria-label="Navegação">
       <Suspense fallback={null}>
@@ -52,7 +60,7 @@ export function RailNav({ user, active, className = "" }) {
         <img src="/mm-emblema.webp" alt="Martha Medeiros" width="30" height="43" />
       </Link>
       <nav aria-label="Módulos">
-        <RailItem href="/" label="Início" icon="inicio" active={!active} />
+        {solo ? null : <RailItem href="/" label="Início" icon="inicio" active={!active} />}
         {allowed.map((m) => (
           <RailItem key={m.id} href={m.href} label={m.name} short={SHORT[m.id]} icon={m.id} active={active === m.id} external={m.type === "external"} />
         ))}
@@ -79,7 +87,8 @@ export function RailNav({ user, active, className = "" }) {
 
 // topo comum a todas as páginas: Voltar + marca, pílula de módulos (Início sempre presente) e usuário
 export function TopNav({ user, active }) {
-  const allowed = MODULES.filter((m) => user.modules[m.id]);
+  const solo = soloModule(user);
+  const allowed = solo ? [] : MODULES.filter((m) => user.modules[m.id]);
   const manager = user.role === "admin" || user.role === "gestor";
   return (
     <header className="dash-top">
@@ -91,9 +100,11 @@ export function TopNav({ user, active }) {
         </Link>
       </div>
       <nav className="dash-nav" aria-label="Módulos">
-        <Link href="/" className={!active ? "active" : undefined} aria-current={!active ? "page" : undefined}>
-          <Icon name="inicio" size={15} /> Início
-        </Link>
+        {solo ? null : (
+          <Link href="/" className={!active ? "active" : undefined} aria-current={!active ? "page" : undefined}>
+            <Icon name="inicio" size={15} /> Início
+          </Link>
+        )}
         {allowed.map((m) =>
           m.type === "internal" ? (
             <Link key={m.id} href={m.href} className={active === m.id ? "active" : undefined} aria-current={active === m.id ? "page" : undefined}>

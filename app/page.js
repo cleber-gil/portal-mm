@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "./_components/icons";
-import { RailNav, TopNav } from "./_components/Shell";
+import { redirect } from "next/navigation";
+import { RailNav, TopNav, soloModule } from "./_components/Shell";
 import { WidgetsSection, W, ConversasWidget, AniversariosWidget, NumerosWidget, FarolWidget } from "./_components/HomeWidgets";
 import { requireUser, canAccess } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
@@ -116,6 +117,8 @@ const Skel = ({ n = 1 }) => Array.from({ length: n }, (_, i) => <div key={i} cla
 
 export default async function Home({ searchParams }) {
   const user = await requireUser();
+  const solo = soloModule(user);
+  if (solo && !searchParams?.negado) redirect(solo.href);
   const allowed = MODULES.filter((m) => user.modules[m.id]).sort((a, b) => ORDEM.indexOf(a.id) - ORDEM.indexOf(b.id));
   const vis = visibleBranches(user);
   const k = vis ? vis.join(",") : "";

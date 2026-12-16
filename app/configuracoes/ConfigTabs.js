@@ -6,6 +6,7 @@ export default function ConfigTabs({ user, active }) {
   const tabs = [
     ...(manager ? [{ id: "usuarios", href: "/configuracoes/usuarios", label: user.role === "admin" ? "Usuários e acessos" : "Minha equipe" }] : []),
     { id: "senha", href: "/configuracoes/senha", label: "Minha senha" },
+    ...(manager ? [{ id: "log-senhas", href: "/configuracoes/log-senhas", label: "Log de senhas" }] : []),
   ];
   return (
     <nav aria-label="Configurações" className="seg">

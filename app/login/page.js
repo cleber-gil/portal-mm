@@ -32,11 +32,9 @@ export default async function LoginPage() {
           { name: "password", label: "Senha", type: "password", autoComplete: "current-password" },
         ]}
       />
-      <p className="small" style={{ textAlign: "center", margin: 0 }}>
-        <Link href="/esqueci-senha" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>
-          Esqueci minha senha
-        </Link>
-      </p>
+      <Link href="/esqueci-senha" className="btn secondary" style={{ width: "100%", justifyContent: "center" }}>
+        Esqueci minha senha
+      </Link>
     </AuthLayout>
   );
 }
