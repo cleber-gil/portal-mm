@@ -176,7 +176,8 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         known.add(k2);
         if (!passes(p.reference, p.name, p.color, p.size, b.code)) continue;
         const out = outIndex.get(k1) ?? outIndex.get(k2) ?? null;
-        rows.push({ ...p, branchCode: b.code, branchStock: b.stock, out });
+        const pr = p.prices ? p.prices[b.code] ?? Object.values(p.prices)[0] : null;
+        rows.push({ ...p, branchCode: b.code, branchStock: b.stock, out, price: pr?.price ?? null, promo: pr?.promo ?? null });
       }
     }
     // peça que saiu inteira da loja: entra com saldo 0
@@ -241,16 +242,16 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
           ),
         ]
       : [
-          ["Referência", "Descrição", "Cor", "Loja", "Tamanho", "Saldo", "Consignação", "Condicional"],
-          ...stockRows.map((r) => [r.reference, r.name, r.color, nameOf[r.branchCode] || r.branchCode, r.size, r.branchStock, r.out?.consignment || 0, r.out?.conditional || 0]),
+          ["Referência", "Descrição", "Cor", "Loja", "Tamanho", "Saldo", "Preço de venda", "Preço promocional", "Consignação", "Condicional"],
+          ...stockRows.map((r) => [r.reference, r.name, r.color, nameOf[r.branchCode] || r.branchCode, r.size, r.branchStock, r.price ? r.price.toFixed(2).replace(".", ",") : "", r.promo ? r.promo.toFixed(2).replace(".", ",") : "", r.out?.consignment || 0, r.out?.conditional || 0]),
         ];
     download(`estoque-${view}.xls`, "application/vnd.ms-excel", lines.map((l) => l.join("\t")).join("\n"));
   }
   function exportDoc() {
     const esc = (v) => String(v ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-    const head = ["Referência", "Descrição", "Cor", "Loja", "Tamanho", "Saldo", "Consignação", "Condicional"];
+    const head = ["Referência", "Descrição", "Cor", "Loja", "Tamanho", "Saldo", "Preço", "Consignação", "Condicional"];
     const html = `<table border="1"><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${stockRows
-      .map((r) => `<tr>${[r.reference, r.name, r.color, nameOf[r.branchCode], r.size, r.branchStock, r.out?.consignment || 0, r.out?.conditional || 0].map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`)
+      .map((r) => `<tr>${[r.reference, r.name, r.color, nameOf[r.branchCode], r.size, r.branchStock, r.promo ? `${money(r.promo)} (de ${money(r.price)})` : r.price ? money(r.price) : "", r.out?.consignment || 0, r.out?.conditional || 0].map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`)
       .join("")}</table>`;
     download(`estoque-${view}.doc`, "application/msword", html);
   }
@@ -524,6 +525,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                         <th>Loja</th>
                         <th>Tam.</th>
                         <th className="num">Saldo</th>
+                        <th className="num" title={data?.priceName ? `Tabela: ${data.priceName}` : "Preço de venda"}>Preço</th>
                         <th>Fora</th>
                       </tr>
                     </thead>
@@ -548,6 +550,14 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                           <td className="mono">{r.size}</td>
                           <td className="num">
                             {r.branchStock <= 2 ? <span className="chip warn">{qty(r.branchStock)}</span> : qty(r.branchStock)}
+                          </td>
+                          <td className="num" style={{ whiteSpace: "nowrap" }}>
+                            {r.promo ? (
+                              <>
+                                <s className="text-2 small" style={{ marginRight: 6 }}>{money(r.price)}</s>
+                                <b>{money(r.promo)}</b>
+                              </>
+                            ) : r.price ? money(r.price) : <span className="text-2">—</span>}
                           </td>
                           <td className="out-cell">
                             {r.out ? (
@@ -586,6 +596,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                                 <td className="mono">{e.phone || "—"}</td>
                                 <td>{e.since ? `desde ${DAY.format(new Date(e.since))}` : ""}</td>
                                 <td className="num">{qty(e.quantity)}</td>
+                                <td></td>
                                 <td>
                                   <span className={daysChip(e.days)}>{qty(e.days)} dias</span>{" "}
                                   <button
