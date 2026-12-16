@@ -82,6 +82,18 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
   const [outside, setOutside] = useState(null);
   const [outsideError, setOutsideError] = useState("");
   const fiscal = FISCAL.has(view);
+  // preço de venda: chamada à parte, carrega depois do saldo
+  const [priceData, setPriceData] = useState(null);
+  useEffect(() => {
+    setPriceData(null);
+    if (fiscal || view === "consignment") return;
+    let off = false;
+    fetch(`/api/estoque/precos?scope=${view}`)
+      .then(async (r) => (r.ok ? r.json() : { error: (await r.json().catch(() => ({}))).error || "falha" }))
+      .catch(() => ({ error: "falha" }))
+      .then((b) => { if (!off) setPriceData(b); });
+    return () => { off = true; };
+  }, [view, fiscal]);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -176,7 +188,8 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         known.add(k2);
         if (!passes(p.reference, p.name, p.color, p.size, b.code)) continue;
         const out = outIndex.get(k1) ?? outIndex.get(k2) ?? null;
-        const pr = p.prices ? p.prices[b.code] ?? Object.values(p.prices)[0] : null;
+        const pp = priceData?.prices?.[`${p.reference}|${p.color}|${p.size}`];
+        const pr = pp ? pp[b.code] ?? Object.values(pp)[0] : null;
         rows.push({ ...p, branchCode: b.code, branchStock: b.stock, out, price: pr?.price ?? null, promo: pr?.promo ?? null });
       }
     }
@@ -193,7 +206,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
     return (onlyOut ? rows.filter((r) => r.out) : rows).sort((a, b) =>
       onlyOut ? outQty(b) - outQty(a) || b.branchStock - a.branchStock : b.branchStock - a.branchStock || outQty(b) - outQty(a)
     );
-  }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices]);
+  }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices, priceData]);
 
   // ---------- condicional/consignado ----------
   const clients = fiscal ? data?.clients ?? [] : [];
@@ -525,7 +538,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                         <th>Loja</th>
                         <th>Tam.</th>
                         <th className="num">Saldo</th>
-                        <th className="num" title={data?.priceName ? `Tabela: ${data.priceName}` : "Preço de venda"}>Preço</th>
+                        <th className="num" title={priceData?.priceName ? `Tipo de preço na TOTVS: ${priceData.priceName}` : priceData?.error ? `Preço indisponível: ${priceData.error}` : "Preço de venda"}>Preço</th>
                         <th>Fora</th>
                       </tr>
                     </thead>
@@ -557,7 +570,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                                 <s className="text-2 small" style={{ marginRight: 6 }}>{money(r.price)}</s>
                                 <b>{money(r.promo)}</b>
                               </>
-                            ) : r.price ? money(r.price) : <span className="text-2">—</span>}
+                            ) : r.price ? money(r.price) : <span className="text-2" title={!priceData ? "Carregando preços…" : undefined}>{priceData ? "—" : "…"}</span>}
                           </td>
                           <td className="out-cell">
                             {r.out ? (
