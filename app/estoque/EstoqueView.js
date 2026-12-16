@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../_components/icons";
 import MobileCollapse from "../_components/MobileCollapse";
 
@@ -82,18 +82,46 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
   const [outside, setOutside] = useState(null);
   const [outsideError, setOutsideError] = useState("");
   const fiscal = FISCAL.has(view);
-  // preço de venda: chamada à parte, carrega depois do saldo
-  const [priceData, setPriceData] = useState(null);
+  // preço de venda: buscado em lotes só para as referências que aparecem (e todas na exportação)
+  const [prices, setPrices] = useState({});
+  const [priceInfo, setPriceInfo] = useState({ name: null, error: null });
+  const priceRef = useRef({ map: {}, asked: new Set(), view: null });
   useEffect(() => {
-    setPriceData(null);
-    if (fiscal || view === "consignment") return;
-    let off = false;
-    fetch(`/api/estoque/precos?scope=${view}`)
-      .then(async (r) => (r.ok ? r.json() : { error: (await r.json().catch(() => ({}))).error || "falha" }))
-      .catch(() => ({ error: "falha" }))
-      .then((b) => { if (!off) setPriceData(b); });
-    return () => { off = true; };
+    priceRef.current = { map: {}, asked: new Set(), view };
+    setPrices({});
+    setPriceInfo({ name: null, error: null });
+  }, [view]);
+  const loadPrices = useCallback(async (refs) => {
+    if (fiscal || view === "consignment") return priceRef.current.map;
+    const st = priceRef.current;
+    const need = [...new Set(refs)].filter((r) => r && !st.asked.has(r));
+    need.forEach((r) => st.asked.add(r));
+    const chunks = [];
+    for (let i = 0; i < need.length; i += 40) chunks.push(need.slice(i, i + 40));
+    let next = 0;
+    const worker = async () => {
+      while (next < chunks.length) {
+        const c = chunks[next++];
+        try {
+          const r = await fetch(`/api/estoque/precos?scope=${view}&refs=${encodeURIComponent(c.join(","))}`);
+          const b = await r.json().catch(() => ({ error: "resposta inválida" }));
+          if (priceRef.current !== st) return;
+          if (!r.ok || b.error) { c.forEach((x) => st.asked.delete(x)); setPriceInfo((p) => ({ ...p, error: b.error || "falha" })); continue; }
+          Object.assign(st.map, b.prices);
+          setPrices({ ...st.map });
+          if (b.priceName) setPriceInfo({ name: b.priceName, error: null });
+        } catch {
+          c.forEach((x) => st.asked.delete(x));
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, chunks.length) }, worker));
+    return st.map;
   }, [view, fiscal]);
+  const priceOf = (r, map = prices) => {
+    const pp = map[`${r.reference}|${r.color}|${r.size}`];
+    return pp ? pp[r.branchCode] ?? Object.values(pp)[0] : null;
+  };
 
   const load = useCallback(() => {
     setLoading(true);
@@ -188,9 +216,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         known.add(k2);
         if (!passes(p.reference, p.name, p.color, p.size, b.code)) continue;
         const out = outIndex.get(k1) ?? outIndex.get(k2) ?? null;
-        const pp = priceData?.prices?.[`${p.reference}|${p.color}|${p.size}`];
-        const pr = pp ? pp[b.code] ?? Object.values(pp)[0] : null;
-        rows.push({ ...p, branchCode: b.code, branchStock: b.stock, out, price: pr?.price ?? null, promo: pr?.promo ?? null });
+        rows.push({ ...p, branchCode: b.code, branchStock: b.stock, out });
       }
     }
     // peça que saiu inteira da loja: entra com saldo 0
@@ -206,7 +232,13 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
     return (onlyOut ? rows.filter((r) => r.out) : rows).sort((a, b) =>
       onlyOut ? outQty(b) - outQty(a) || b.branchStock - a.branchStock : b.branchStock - a.branchStock || outQty(b) - outQty(a)
     );
-  }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices, priceData]);
+  }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices]);
+
+  // pede o preço das referências que estão na tela
+  const visibleRefs = useMemo(() => [...new Set(stockRows.slice(0, ROW_LIMIT).map((r) => r.reference))].join(","), [stockRows]);
+  useEffect(() => {
+    if (visibleRefs) loadPrices(visibleRefs.split(","));
+  }, [visibleRefs, loadPrices]);
 
   // ---------- condicional/consignado ----------
   const clients = fiscal ? data?.clients ?? [] : [];
@@ -246,7 +278,8 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
       ];
 
   // ---------- exportação ----------
-  function exportXls() {
+  async function exportXls() {
+    const pmap = fiscal ? {} : await loadPrices(stockRows.map((r) => r.reference));
     const lines = fiscal
       ? [
           ["Loja", "Cliente", "Vendedora", "Telefone", "Cidade", "Dias", "Produto (SKU)", "Descrição", "Qtde", "Valor"],
@@ -256,15 +289,16 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         ]
       : [
           ["Referência", "Descrição", "Cor", "Loja", "Tamanho", "Saldo", "Preço de venda", "Preço promocional", "Consignação", "Condicional"],
-          ...stockRows.map((r) => [r.reference, r.name, r.color, nameOf[r.branchCode] || r.branchCode, r.size, r.branchStock, r.price ? r.price.toFixed(2).replace(".", ",") : "", r.promo ? r.promo.toFixed(2).replace(".", ",") : "", r.out?.consignment || 0, r.out?.conditional || 0]),
+          ...stockRows.map((r) => [r.reference, r.name, r.color, nameOf[r.branchCode] || r.branchCode, r.size, r.branchStock, ...((pr) => [pr?.price ? pr.price.toFixed(2).replace(".", ",") : "", pr?.promo ? pr.promo.toFixed(2).replace(".", ",") : ""])(priceOf(r, pmap)), r.out?.consignment || 0, r.out?.conditional || 0]),
         ];
     download(`estoque-${view}.xls`, "application/vnd.ms-excel", lines.map((l) => l.join("\t")).join("\n"));
   }
-  function exportDoc() {
+  async function exportDoc() {
+    const pmap = await loadPrices(stockRows.map((r) => r.reference));
     const esc = (v) => String(v ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
     const head = ["Referência", "Descrição", "Cor", "Loja", "Tamanho", "Saldo", "Preço", "Consignação", "Condicional"];
     const html = `<table border="1"><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${stockRows
-      .map((r) => `<tr>${[r.reference, r.name, r.color, nameOf[r.branchCode], r.size, r.branchStock, r.promo ? `${money(r.promo)} (de ${money(r.price)})` : r.price ? money(r.price) : "", r.out?.consignment || 0, r.out?.conditional || 0].map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`)
+      .map((r) => `<tr>${[r.reference, r.name, r.color, nameOf[r.branchCode], r.size, r.branchStock, ((pr) => (pr?.promo ? `${money(pr.promo)} (de ${money(pr.price)})` : pr?.price ? money(pr.price) : ""))(priceOf(r, pmap)), r.out?.consignment || 0, r.out?.conditional || 0].map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`)
       .join("")}</table>`;
     download(`estoque-${view}.doc`, "application/msword", html);
   }
@@ -538,7 +572,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                         <th>Loja</th>
                         <th>Tam.</th>
                         <th className="num">Saldo</th>
-                        <th className="num" title={priceData?.priceName ? `Tipo de preço na TOTVS: ${priceData.priceName}` : priceData?.error ? `Preço indisponível: ${priceData.error}` : "Preço de venda"}>Preço</th>
+                        <th className="num" title={priceInfo.name ? `Tipo de preço na TOTVS: ${priceInfo.name}` : priceInfo.error ? `Preço indisponível: ${priceInfo.error}` : "Preço de venda"}>Preço</th>
                         <th>Fora</th>
                       </tr>
                     </thead>
@@ -565,12 +599,12 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                             {r.branchStock <= 2 ? <span className="chip warn">{qty(r.branchStock)}</span> : qty(r.branchStock)}
                           </td>
                           <td className="num" style={{ whiteSpace: "nowrap" }}>
-                            {r.promo ? (
-                              <>
-                                <s className="text-2 small" style={{ marginRight: 6 }}>{money(r.price)}</s>
-                                <b>{money(r.promo)}</b>
-                              </>
-                            ) : r.price ? money(r.price) : <span className="text-2" title={!priceData ? "Carregando preços…" : undefined}>{priceData ? "—" : "…"}</span>}
+                            {(() => {
+                              const pr = priceOf(r);
+                              if (pr?.promo) return (<><s className="text-2 small" style={{ marginRight: 6 }}>{money(pr.price)}</s><b>{money(pr.promo)}</b></>);
+                              if (pr?.price) return money(pr.price);
+                              return <span className="text-2" title={priceRef.current.asked.has(r.reference) && !(`${r.reference}|${r.color}|${r.size}` in prices) ? "Sem preço de venda na TOTVS" : "Carregando preço…"}>—</span>;
+                            })()}
                           </td>
                           <td className="out-cell">
                             {r.out ? (
