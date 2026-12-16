@@ -60,11 +60,11 @@ export function RailNav({ user, active, className = "" }) {
         <img src="/mm-emblema.webp" alt="Martha Medeiros" width="30" height="43" />
       </Link>
       <nav aria-label="Módulos">
-        {user.role !== "admin" && user.role !== "gestor" ? null : <RailItem href="/" label="Início" icon="inicio" active={!active} />}
+        {solo ? null : <RailItem href="/" label="Início" icon="inicio" active={!active} />}
         {allowed.map((m) => (
           <RailItem key={m.id} href={m.href} label={m.name} short={SHORT[m.id]} icon={m.id} active={active === m.id} external={m.type === "external"} />
         ))}
-        {solo ? null : <RailItem
+        {user.role !== "admin" && user.role !== "gestor" ? null : <RailItem
           href={user.pendingResets ? "/configuracoes/usuarios" : "/configuracoes"}
           label={user.pendingResets ? `Configurações (${user.pendingResets} pedido(s) de nova senha)` : "Configurações"}
           short="Config."
