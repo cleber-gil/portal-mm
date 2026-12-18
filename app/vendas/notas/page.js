@@ -384,6 +384,13 @@ export default async function NotasPage({ searchParams }) {
                 <h2>Ranking de vendedoras</h2>
                 <span className="small muted">{num(r.ranking.length)} vendedoras</span>
               </div>
+              {r.sellerMatch ? (
+                <p className="small muted" style={{ margin: "0 0 10px" }}>
+                  Vendedor pelo pedido de venda em {num(r.sellerMatch.pedidosAchados || 0)} de {num(r.sellerMatch.comPedido || 0)} notas com pedido
+                  ({num(r.sellerMatch.total || 0)} notas no total){r.sellerMatch.byIndex ? ` · ${num(r.sellerMatch.byIndex)} sem CPF identificadas pelo movimento` : ""}.
+                  {r.sellerMatch.error ? ` Aviso: ${r.sellerMatch.error}` : ""}
+                </p>
+              ) : null}
               {r.namesError ? (
                 <div className="alert warn" style={{ marginBottom: 12 }}>
                   Nomes das vendedoras indisponíveis agora ({r.namesError}). Aparece o documento no lugar.
