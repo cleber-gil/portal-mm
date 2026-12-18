@@ -67,7 +67,7 @@ export default async function ConferenciaPage({ searchParams }) {
                 <div className="ponte-row total"><span>Movimento TOTVS (Analítico)</span><b>{money(r.totalTotvs)}</b></div>
                 {b.fora.map((x) => (
                   <div className="ponte-row" key={x.op} title={REASONS.fora.hint}>
-                    <span>Operação fora do Analítico · {x.op}{x.nome ? ` ${x.nome}` : ""}</span><b>{signed(x.valor)}</b>
+                    <span>Operação fora do Analítico · {x.nome ? `${x.op} · ${x.nome.replace(/^\d+\s*-\s*/, "")}` : x.op}</span><b>{signed(x.valor)}</b>
                   </div>
                 ))}
                 {[["semMov", b.semMov], ["semNota", b.semNota], ["valor", b.valor]].map(([k, v]) =>
