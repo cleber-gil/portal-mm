@@ -6,7 +6,6 @@ import { RailNav, TopNav, soloModule } from "./_components/Shell";
 import { WidgetsSection, W, ConversasWidget, AniversariosWidget, NumerosWidget, FarolWidget } from "./_components/HomeWidgets";
 import { requireUser, canAccess } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
-import { MODULES } from "@/lib/config/modules";
 import { getMonthSales, getStockSnapshot } from "@/lib/home/data";
 import { getCrmPainel } from "@/lib/crm/painel";
 
@@ -26,19 +25,10 @@ function greeting() {
   return "Boa noite";
 }
 
-// atalhos (no lugar dos favoritos): módulos liberados, na ordem de uso
-const ORDEM = ["crm", "vendas", "estoque", "cadastro"];
-const CURTO = { crm: "CRM Vendas", cadastro: "Cadastro", vendas: "Vendas", estoque: "Estoque" };
-const TOM = { crm: "t4", vendas: "t2", estoque: "t3", cadastro: "t1", config: "t6" };
 
 // ---------- widgets do CRM (uma chamada ao CRM por abertura, dividida em dois blocos) ----------
 const crmFalhou = (d) => d.error ? <W title="CRM"><p className="nh-empty">Não foi possível ler o CRM agora. Tente de novo em instantes.</p></W> : null;
 
-async function CrmBadge({ user }) {
-  const d = await getCrmPainel(user);
-  const n = d?.semRetorno?.total || 0;
-  return n ? <em className="nh-badge" aria-label={`${n} clientes sem resposta`}>{n > 99 ? "99+" : n}</em> : null;
-}
 
 async function CrmTop({ user, gestor }) {
   const d = await getCrmPainel(user);
@@ -119,7 +109,6 @@ export default async function Home({ searchParams }) {
   const user = await requireUser();
   const solo = soloModule(user);
   if (solo && !searchParams?.negado) redirect(solo.href);
-  const allowed = MODULES.filter((m) => user.modules[m.id]).sort((a, b) => ORDEM.indexOf(a.id) - ORDEM.indexOf(b.id));
   const vis = visibleBranches(user);
   const k = vis ? vis.join(",") : "";
   const sales = canAccess(user, "vendas");
@@ -129,12 +118,6 @@ export default async function Home({ searchParams }) {
   const denied = searchParams?.negado;
   const today = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: TZ });
   const updated = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
-  const tiles = [
-    ...allowed.map((m) => ({ id: m.id, href: m.href, label: CURTO[m.id] || m.name, icon: m.id })),
-    manager
-      ? { id: "config", href: "/configuracoes/usuarios", label: user.role === "admin" ? "Usuários" : "Equipe", icon: "usuarios" }
-      : { id: "config", href: "/configuracoes/senha", label: "Minha senha", icon: "config" },
-  ];
   const nada = !crm && !sales && !stock;
 
   return (
@@ -148,12 +131,6 @@ export default async function Home({ searchParams }) {
             {greeting()}, <b>{user.name.split(" ")[0]}</b>. <span className="nh-date">{today}</span>
           </p>
 
-          {stock ? (
-            <form action="/estoque" className="nh-search" role="search">
-              <Icon name="busca" size={18} />
-              <input name="busca" placeholder="Buscar referência, produto ou cliente no estoque…" aria-label="Buscar no estoque" autoComplete="off" enterKeyHint="search" />
-            </form>
-          ) : null}
 
           {denied ? (
             <div className="alert error nh-denied"><Icon name="erro" size={16} /> Você não tem acesso a esse módulo.</div>
@@ -169,20 +146,6 @@ export default async function Home({ searchParams }) {
             </Link>
           ) : null}
 
-          <nav className="nh-tiles" aria-label="Módulos">
-            {tiles.map((t) => (
-              <Link key={t.id} href={t.href} className="nh-tile">
-                <span className="nh-ic">
-                  <span className={TOM[t.id] || "t6"}><Icon name={t.icon} size={22} /></span>
-                  {t.id === "crm" ? <Suspense fallback={null}><CrmBadge user={user} /></Suspense> : null}
-                  {t.id === "config" && user.pendingResets ? (
-                    <em className="nh-badge" aria-label={`${user.pendingResets} pedido(s) de nova senha`}>{user.pendingResets}</em>
-                  ) : null}
-                </span>
-                {t.label}
-              </Link>
-            ))}
-          </nav>
 
           {nada ? (
             <p className="nh-empty center">Nenhum módulo com resumo liberado. Fale com o administrador se precisar de acesso.</p>

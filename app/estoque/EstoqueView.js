@@ -228,6 +228,42 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
     );
   }, [clients, branch, search]);
 
+  // ---------- ordenação pelos títulos das colunas ----------
+  const [sort, setSort] = useState({ key: null, dir: 1 });
+  useEffect(() => setSort({ key: null, dir: 1 }), [view]);
+  const cmp = (a, b) =>
+    typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""), "pt-BR", { numeric: true, sensitivity: "base" });
+  const sortBy = (rows, get) => {
+    if (!sort.key || !get[sort.key]) return rows;
+    const g = get[sort.key];
+    return [...rows].sort((a, b) => {
+      const va = g(a), vb = g(b);
+      if (va == null && vb != null) return 1; // vazio sempre no fim
+      if (vb == null && va != null) return -1;
+      return cmp(va, vb) * sort.dir;
+    });
+  };
+  const viewRows = sortBy(stockRows, {
+    ref: (r) => r.reference, desc: (r) => r.name, cor: (r) => r.color, loja: (r) => nameOf[r.branchCode] || "", tam: (r) => r.size,
+    saldo: (r) => r.branchStock, preco: (r) => { const p = priceOf(r); return p ? p.promo ?? p.price : null; },
+    fora: (r) => (r.out ? (r.out.consignment || 0) + (r.out.conditional || 0) : 0),
+  });
+  const viewClients = sortBy(clientRows, {
+    cliente: (c) => c.personName, vend: (c) => (c.sellerNames || []).join(", "), loja: (c) => nameOf[c.branchCode] || "",
+    tel: (c) => c.phone || null, dias: (c) => c.days, pecas: (c) => c.quantity, valor: (c) => c.value,
+  });
+  const Th = ({ k, num, children, ...rest }) => {
+    const on = sort.key === k;
+    return (
+      <th className={`sortable${num ? " num" : ""}`} aria-sort={on ? (sort.dir > 0 ? "ascending" : "descending") : "none"} {...rest}>
+        <button type="button" className="th-sort" onClick={() => setSort((s) => (s.key === k ? { key: k, dir: -s.dir } : { key: k, dir: num ? -1 : 1 }))}>
+          {children}
+          <span aria-hidden="true" className="th-arrow">{on ? (sort.dir > 0 ? "▲" : "▼") : "↕"}</span>
+        </button>
+      </th>
+    );
+  };
+
   const perBranch = useMemo(() => {
     const totals = {};
     if (fiscal) for (const c of clientRows) totals[c.branchCode] = (totals[c.branchCode] || 0) + c.quantity;
@@ -262,14 +298,14 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         ]
       : [
           ["Referência", "Descrição", "Cor", "Loja", "Tamanho", "Saldo", "Preço de venda", "Preço promocional", "Consignação", "Condicional"],
-          ...stockRows.map((r) => [r.reference, r.name, r.color, nameOf[r.branchCode] || r.branchCode, r.size, r.branchStock, ...((pr) => [pr?.price ? pr.price.toFixed(2).replace(".", ",") : "", pr?.promo ? pr.promo.toFixed(2).replace(".", ",") : ""])(priceOf(r)), r.out?.consignment || 0, r.out?.conditional || 0]),
+          ...viewRows.map((r) => [r.reference, r.name, r.color, nameOf[r.branchCode] || r.branchCode, r.size, r.branchStock, ...((pr) => [pr?.price ? pr.price.toFixed(2).replace(".", ",") : "", pr?.promo ? pr.promo.toFixed(2).replace(".", ",") : ""])(priceOf(r)), r.out?.consignment || 0, r.out?.conditional || 0]),
         ];
     download(`estoque-${view}.xls`, "application/vnd.ms-excel", lines.map((l) => l.join("\t")).join("\n"));
   }
   function exportDoc() {
     const esc = (v) => String(v ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
     const head = ["Referência", "Descrição", "Cor", "Loja", "Tamanho", "Saldo", "Preço", "Consignação", "Condicional"];
-    const html = `<table border="1"><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${stockRows
+    const html = `<table border="1"><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${viewRows
       .map((r) => `<tr>${[r.reference, r.name, r.color, nameOf[r.branchCode], r.size, r.branchStock, ((pr) => (pr?.promo ? `${money(pr.promo)} (de ${money(pr.price)})` : pr?.price ? money(pr.price) : ""))(priceOf(r)), r.out?.consignment || 0, r.out?.conditional || 0].map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`)
       .join("")}</table>`;
     download(`estoque-${view}.doc`, "application/msword", html);
@@ -470,17 +506,17 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                     <thead>
                       <tr>
                         <th className="expand" aria-label="Expandir"></th>
-                        <th>Cliente</th>
-                        <th>Vendedora</th>
-                        <th>Loja</th>
-                        <th>Telefone</th>
-                        <th>Dias</th>
-                        <th className="num">Peças</th>
-                        <th className="num">Valor</th>
+                        <Th k="cliente">Cliente</Th>
+                        <Th k="vend">Vendedora</Th>
+                        <Th k="loja">Loja</Th>
+                        <Th k="tel">Telefone</Th>
+                        <Th k="dias" num>Dias</Th>
+                        <Th k="pecas" num>Peças</Th>
+                        <Th k="valor" num>Valor</Th>
                       </tr>
                     </thead>
                     <tbody>
-                      {clientRows.map((c) => {
+                      {viewClients.map((c) => {
                         const key = `${c.branchCode}-${c.personCode ?? c.personName}`;
                         const expanded = open === key;
                         return (
@@ -543,18 +579,18 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                   <table>
                     <thead>
                       <tr>
-                        <th>Referência</th>
-                        <th>Descrição</th>
-                        <th>Cor</th>
-                        <th>Loja</th>
-                        <th>Tam.</th>
-                        <th className="num">Saldo</th>
-                        <th className="num" title={priceData?.priceName ? `Tipo de preço na TOTVS: ${priceData.priceName}` : priceData?.error ? `Preço indisponível: ${priceData.error}` : "Preço de venda"}>Preço</th>
-                        <th>Fora</th>
+                        <Th k="ref">Referência</Th>
+                        <Th k="desc">Descrição</Th>
+                        <Th k="cor">Cor</Th>
+                        <Th k="loja">Loja</Th>
+                        <Th k="tam">Tam.</Th>
+                        <Th k="saldo" num>Saldo</Th>
+                        <Th k="preco" num title={priceData?.priceName ? `Tipo de preço na TOTVS: ${priceData.priceName}` : priceData?.error ? `Preço indisponível: ${priceData.error}` : "Preço de venda"}>Preço</Th>
+                        <Th k="fora">Fora</Th>
                       </tr>
                     </thead>
                     <tbody>
-                      {stockRows.slice(0, ROW_LIMIT).map((r, i) => {
+                      {viewRows.slice(0, ROW_LIMIT).map((r, i) => {
                         const key = `${r.reference}|${r.color}|${r.size}|${r.name}|${r.branchCode}`;
                         const expanded = r.out && open === key;
                         const toggle = r.out ? () => setOpen(expanded ? null : key) : undefined;

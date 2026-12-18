@@ -183,6 +183,10 @@ export default async function VendasPage({ searchParams }) {
         </header>
 
         <VendasTabs user={user} active="analitico" query={new URLSearchParams({ start, end }).toString()} />
+        <p className="small muted" style={{ margin: "-4px 0 12px" }}>
+          Base de análise da TOTVS: <b>não inclui venda futura</b> (5923) nem a devolução dela (1923). O total oficial, igual ao
+          relatório de vendedores da TOTVS, está em <a href={`/vendas/notas?${new URLSearchParams({ start, end }).toString()}`}>Por notas fiscais</a>.
+        </p>
 
         <MobileCollapse summary={`${branchLabel} · ${day(start)} a ${day(end)}`}>
         <form className="filters" method="get" aria-label="Filtros">
