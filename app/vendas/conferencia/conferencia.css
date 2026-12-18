@@ -1,0 +1,14 @@
+.conf .conf-sec { margin-bottom: 32px; }
+.conf h2 { font-size: 16px; margin: 0 0 12px; }
+.conf .ponte { max-width: 640px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.conf .ponte-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+.conf .ponte-row:first-child { border-top: 0; }
+.conf .ponte-row.total { font-weight: 600; background: var(--bg, #f6f6f4); }
+.conf .ponte-row b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.conf td.ok { color: var(--ok); }
+.conf td.bad { color: var(--danger); font-weight: 600; }
+.conf tr.ok-row td { color: var(--muted, #888); }
+.conf .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.conf .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.conf .chip.on { background: var(--text); color: var(--surface); border-color: var(--text); }
+.conf .tag { font-size: 11px; color: var(--warn); }

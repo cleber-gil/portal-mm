@@ -11,6 +11,7 @@ export default function VendasTabs({ user, active, query = "" }) {
     ...(user.role === "admin"
       ? [
           { id: "operacoes", href: "/vendas/operacoes", label: "Operações" },
+          { id: "conferencia", href: `/vendas/conferencia${q}`, label: "Conferência TOTVS" },
           { id: "diagnostico", href: `/vendas/diagnostico${q}`, label: "Diagnóstico" },
         ]
       : []),
