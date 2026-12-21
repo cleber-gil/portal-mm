@@ -1,0 +1,36 @@
+/* "Minhas vendas" (vendedora, celular primeiro) */
+.minhas { max-width: 640px; margin: 0 auto; }
+.minhas .mv-head { margin-bottom: 12px; }
+.minhas .mv-head h1 { font-size: 24px; letter-spacing: -0.03em; }
+.minhas .mv-periods { margin-bottom: 10px; }
+.minhas .mv-dates { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 16px; }
+.minhas .mv-dates input { width: 100%; min-width: 0; }
+.minhas .alert { margin-bottom: 14px; }
+
+.minhas .mv-meta { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 14px; }
+.minhas .mv-meta-top { display: flex; justify-content: space-between; align-items: baseline; }
+.minhas .mv-meta-top b { font-size: 28px; letter-spacing: -0.03em; }
+.minhas .mv-meta-bar { height: 10px; border-radius: 999px; background: var(--track); overflow: hidden; margin: 10px 0 8px; }
+.minhas .mv-meta-bar i { display: block; height: 100%; border-radius: 999px; background: #f04438; }
+.minhas .mv-meta.mid .mv-meta-bar i { background: #f79009; }
+.minhas .mv-meta.ok .mv-meta-bar i { background: #12b76a; }
+.minhas .mv-meta-kv { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.minhas .mv-sem-meta { margin-bottom: 14px; }
+
+.minhas .mv-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.minhas .mv-kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.minhas .mv-kpi span { font-size: 12px; color: var(--text-2); }
+.minhas .mv-kpi b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.minhas .mv-kpi.big { grid-column: 1 / -1; }
+.minhas .mv-kpi.big b { font-size: 30px; letter-spacing: -0.03em; }
+
+.minhas .mv-h2 { font-size: 15px; margin-bottom: 10px; }
+.minhas .mv-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.minhas .mv-list li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.minhas .mv-l1, .minhas .mv-l2 { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.minhas .mv-cli { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.minhas .mv-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.minhas .mv-list li.dev .mv-val { color: var(--danger, #b42318); }
+.minhas .mv-tag { white-space: nowrap; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #f2f4f7; }
+.minhas .mv-tag.carteira { background: #eef4ff; }
+.minhas .mv-tag.ambas { background: #ecfdf3; }

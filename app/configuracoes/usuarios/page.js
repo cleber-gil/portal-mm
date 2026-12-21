@@ -73,6 +73,11 @@ export default async function UsersPage({ searchParams }) {
           </div>
         </header>
         <ConfigTabs user={actor} active="usuarios" />
+        {admin ? (
+          <p style={{ marginTop: -8 }}>
+            <Link className="btn secondary" href="/configuracoes/usuarios/importar">Importar vendedoras em lote</Link>
+          </p>
+        ) : null}
         <p className="small text-2" style={{ marginTop: -12 }}>
           Acessos por módulo: <b>L</b> Leitura · <b>G</b> Gravação · <b>E</b> Edição · <b>D</b> Deleção. As senhas ficam
           criptografadas e não podem ser vistas; use <b>Redefinir senha</b> para gerar uma temporária.

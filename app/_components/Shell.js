@@ -44,13 +44,20 @@ const SHORT = { cadastro: "Cadastro", vendas: "Vendas", estoque: "Estoque", crm:
 // usuário com um módulo só (ex.: vendedora só com CRM): sem Início nem lista de módulos, ele já entra direto no módulo
 export function soloModule(user) {
   if (user.role === "admin" || user.role === "gestor") return null;
-  const allowed = MODULES.filter((m) => user.modules[m.id]);
+  const allowed = navModules(user);
   return allowed.length === 1 ? allowed[0] : null;
+}
+
+// módulos do menu; para a vendedora, Vendas aponta para "Minhas vendas"
+function navModules(user) {
+  return MODULES.filter((m) => user.modules[m.id]).map((m) =>
+    m.id === "vendas" && user.seller ? { ...m, href: "/vendas/minhas", name: "Minhas vendas" } : m
+  );
 }
 
 export function RailNav({ user, active, className = "" }) {
   const solo = soloModule(user);
-  const allowed = solo ? [] : MODULES.filter((m) => user.modules[m.id]);
+  const allowed = solo ? [] : navModules(user);
   return (
     <aside className={`rail ${className}`} aria-label="Navegação">
       <Suspense fallback={null}>
@@ -88,7 +95,7 @@ export function RailNav({ user, active, className = "" }) {
 // topo comum a todas as páginas: Voltar + marca, pílula de módulos (Início sempre presente) e usuário
 export function TopNav({ user, active }) {
   const solo = soloModule(user);
-  const allowed = solo ? [] : MODULES.filter((m) => user.modules[m.id]);
+  const allowed = solo ? [] : navModules(user);
   const manager = user.role === "admin" || user.role === "gestor";
   return (
     <header className="dash-top">
