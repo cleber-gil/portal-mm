@@ -52,6 +52,37 @@ export default async function UsersPage({ searchParams }) {
         GROUP BY r.user_id, u.name, u.email ORDER BY max(r.created_at)`;
   const managers = admin ? await db`SELECT id, name FROM users WHERE role = 'gestor' AND active ORDER BY name` : [];
 
+  // ordenação por coluna (clicar no título): ?ordem=<coluna>&dir=asc|desc
+  const ordem = String(searchParams?.ordem || "");
+  const dir = searchParams?.dir === "desc" ? -1 : 1;
+  const coll = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
+  const chave = {
+    nome: (u) => u.name || "",
+    perfil: (u) => ROLES.findIndex((r) => r.id === u.role),
+    gestor: (u) => u.manager_name || "",
+    filiais: (u) => (u.role === "admin" || u.all_branches ? -1 : (brsBy[u.id] || []).length),
+    acesso: (u) => (u.last_login_at ? new Date(u.last_login_at).getTime() : 0),
+  };
+  for (const m of MODULES) chave[`m_${m.id}`] = (u) => (u.role === "admin" ? 9 : PERMS.filter((x) => modsBy[u.id]?.[m.id]?.[x.id]).length);
+  if (chave[ordem]) {
+    users.sort((a, b) => {
+      const x = chave[ordem](a), y = chave[ordem](b);
+      const c = typeof x === "string" ? coll.compare(x, y) : x - y;
+      return (c || coll.compare(a.name || "", b.name || "")) * (c ? dir : 1);
+    });
+  }
+  const Th = ({ id, children }) => {
+    const ativo = ordem === id;
+    const prox = ativo && dir === 1 ? "desc" : "asc";
+    return (
+      <th aria-sort={ativo ? (dir === 1 ? "ascending" : "descending") : undefined}>
+        <Link href={`/configuracoes/usuarios?ordem=${id}&dir=${prox}`} scroll={false} style={{ color: "inherit", textDecoration: "none", whiteSpace: "nowrap" }}>
+          {children} <span aria-hidden="true" className="muted">{ativo ? (dir === 1 ? "▲" : "▼") : "↕"}</span>
+        </Link>
+      </th>
+    );
+  };
+
   const branchesLabel = (u) => {
     if (u.role === "admin" || u.all_branches) return "Todas";
     const list = (brsBy[u.id] || []).sort((a, b) => a - b).map(branchName);
@@ -111,14 +142,14 @@ export default async function UsersPage({ searchParams }) {
           <table>
             <thead>
               <tr>
-                <th>Nome</th>
-                <th>Perfil</th>
-                {admin ? <th>Gestor</th> : null}
-                <th>Filiais</th>
+                <Th id="nome">Nome</Th>
+                <Th id="perfil">Perfil</Th>
+                {admin ? <Th id="gestor">Gestor</Th> : null}
+                <Th id="filiais">Filiais</Th>
                 {MODULES.map((m) => (
-                  <th key={m.id}>{m.name}</th>
+                  <Th key={m.id} id={`m_${m.id}`}>{m.name}</Th>
                 ))}
-                <th>Último acesso</th>
+                <Th id="acesso">Último acesso</Th>
                 <th></th>
               </tr>
             </thead>
