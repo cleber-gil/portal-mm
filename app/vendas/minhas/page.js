@@ -30,7 +30,7 @@ function quickPeriods() {
   return [
     { id: "mes", label: "Este mês", start: first(y, m), end: t },
     { id: "passado", label: "Mês passado", start: first(pm[0], pm[1]), end: lastDay(pm[0], pm[1]) },
-    { id: "ano", label: "Ano", start: `${y}-01-01`, end: t },
+    { id: "3m", label: "3 meses", start: minStart(t), end: t },
   ];
 }
 
@@ -40,13 +40,24 @@ function amigavel(msg) {
   return msg.length > 160 ? msg.slice(0, 160) + "…" : msg;
 }
 
+// consulta limitada a 3 meses: do dia 1º de dois meses antes do mês final até o dia final
+const MAX_MESES = 3;
+function minStart(end) {
+  const [y, m] = end.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - MAX_MESES, 1));
+  return d.toISOString().slice(0, 10);
+}
+
 const ORIGEM = { atendida: "Atendida por mim", carteira: "Minha carteira", ambas: "Carteira · atendida por mim" };
 
 export default async function MinhasVendasPage({ searchParams }) {
   const user = await requireSeller();
   const periods = quickPeriods();
-  const start = ISO.test(searchParams?.start || "") ? searchParams.start : periods[0].start;
   const end = ISO.test(searchParams?.end || "") ? searchParams.end : periods[0].end;
+  let start = ISO.test(searchParams?.start || "") ? searchParams.start : periods[0].start;
+  const limite = minStart(end);
+  const cortado = start < limite;
+  if (cortado) start = limite;
 
   let r = null;
   let errorMsg = "";
@@ -77,11 +88,14 @@ export default async function MinhasVendasPage({ searchParams }) {
           ))}
         </nav>
         <form className="mv-dates" method="get" aria-label="Escolher período">
-          <input type="date" name="start" defaultValue={start} aria-label="Data inicial" />
+          <input type="date" name="start" defaultValue={start} min={limite} aria-label="Data inicial" />
           <input type="date" name="end" defaultValue={end} aria-label="Data final" />
           <button className="btn secondary" type="submit">Ver</button>
         </form>
 
+        {cortado ? (
+          <div className="alert info" role="status">A consulta vai até 3 meses: o período começa em {br(start)}.</div>
+        ) : null}
         {errorMsg ? (
           <div className="alert error" role="alert"><Icon name="erro" size={16} /> {errorMsg}</div>
         ) : null}
