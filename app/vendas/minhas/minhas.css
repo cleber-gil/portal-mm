@@ -5,7 +5,7 @@
 .minhas .mv-periods { margin-bottom: 10px; }
 .minhas .mv-dates { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 16px; }
 .minhas .mv-dates input { width: 100%; min-width: 0; }
-.minhas .alert { margin-bottom: 14px; }
+.minhas .alert { margin-bottom: 14px; overflow-wrap: anywhere; }
 
 .minhas .mv-meta { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 14px; }
 .minhas .mv-meta-top { display: flex; justify-content: space-between; align-items: baseline; }

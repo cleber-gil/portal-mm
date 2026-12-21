@@ -34,6 +34,12 @@ function quickPeriods() {
   ];
 }
 
+// erro da TOTVS em linguagem simples (o detalhe técnico vai entre parênteses, curto)
+function amigavel(msg) {
+  if (/OutOfMemory|HTTP 5\d\d|HTTP 429|timeout/i.test(msg)) return "A TOTVS está sobrecarregada e não respondeu agora. Tente de novo em 1 minuto.";
+  return msg.length > 160 ? msg.slice(0, 160) + "…" : msg;
+}
+
 const ORIGEM = { atendida: "Atendida por mim", carteira: "Minha carteira", ambas: "Carteira · atendida por mim" };
 
 export default async function MinhasVendasPage({ searchParams }) {
@@ -49,7 +55,7 @@ export default async function MinhasVendasPage({ searchParams }) {
     try {
       r = await getSellerReport(user, { start, end });
     } catch (e) {
-      errorMsg = e.message || String(e);
+      errorMsg = amigavel(e.message || String(e));
     }
   }
   const t = r?.total;
@@ -78,6 +84,13 @@ export default async function MinhasVendasPage({ searchParams }) {
 
         {errorMsg ? (
           <div className="alert error" role="alert"><Icon name="erro" size={16} /> {errorMsg}</div>
+        ) : null}
+        {r?.pendentes?.length ? (
+          <div className="alert warn" role="status">
+            Ainda carregando {r.pendentes.length === 1 ? "o mês" : "os meses"} {r.pendentes.map((m) => m.split("-").reverse().join("/")).join(", ")} da TOTVS.
+            Os totais abaixo ainda não incluem {r.pendentes.length === 1 ? "esse mês" : "esses meses"}: <a href="">atualize a página</a> em 1 minuto.
+            {r.erroTotvs ? ` (${amigavel(r.erroTotvs)})` : ""}
+          </div>
         ) : null}
         {r?.carteiraError ? (
           <div className="alert warn" role="status">
