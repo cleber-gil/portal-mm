@@ -49,7 +49,8 @@ export default function ImportSellers() {
 
   if (prev?.linhas) {
     const cpfDe = (l) => (escolha[l.email] ?? l.cpf) || "";
-    const itens = prev.linhas.filter((l) => !l.existe).map((l) => ({ email: l.email, cpf: cpfDe(l) }));
+    const nomeDe = (cpf) => prev.vendedoras.find((v) => v.cpf === cpf)?.nome || "";
+    const itens = prev.linhas.filter((l) => !l.existe).map((l) => ({ email: l.email, cpf: cpfDe(l), nome: nomeDe(cpfDe(l)) }));
     const pendentes = itens.filter((i) => !i.cpf).length;
     return (
       <form action={create}>
@@ -70,7 +71,7 @@ export default function ImportSellers() {
                         <option value="">— escolher —</option>
                         {prev.vendedoras.map((v) => (
                           <option key={v.cpf} value={v.cpf}>
-                            {v.nome} · CPF …{v.cpf.slice(-4)}{v.inativa ? " (inativa)" : ""}
+                            {v.nome} · CPF …{v.cpf.slice(-4)}{v.inativa ? " (inativa)" : ""}{v.foraDoCrm ? " (fora do CRM)" : ""}
                           </option>
                         ))}
                       </select>
@@ -97,7 +98,7 @@ export default function ImportSellers() {
   return (
     <form action={preview}>
       {prev?.error ? <div className="alert error" role="alert">{prev.error}</div> : null}
-      <label htmlFor="lista">Um e-mail por linha (pode colar de uma planilha; o resto da linha é ignorado)</label>
+      <label htmlFor="lista">Um e-mail por linha. Pode colar da planilha com Nome, E-mail e CPF: se tiver CPF, ele é usado; sem CPF, o Portal procura no CRM.</label>
       <textarea id="lista" name="lista" rows={12} style={{ width: "100%", fontFamily: "var(--font-mono)" }} required />
       <div style={{ marginTop: 10 }}>
         <Submit busy="Procurando no CRM/TOTVS…">Conferir</Submit>

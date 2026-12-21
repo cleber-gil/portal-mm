@@ -11,14 +11,32 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,
 const words = (s) => norm(s).split(/\s+/).filter(Boolean);
 const titulo = (s) => words(s).map((w) => (w.length > 2 || /^[a-z]$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
 
-// e-mails da lista colada: pega o primeiro texto com @ de cada linha (ignora o resto, ex.: senha)
-function emailsDe(texto) {
+// linhas coladas (de planilha ou texto): e-mail obrigatório; CPF e nome opcionais, em qualquer ordem.
+// Ex.: "BRUNA LAURA CORCIONE <tab> bruna.corcione@... <tab> 394.992.458-20". Outras colunas (ex.: senha) são ignoradas.
+function linhasDe(texto) {
   const out = [];
   for (const linha of String(texto || "").split(/\r?\n/)) {
-    const e = linha.split(/[\s;,]+/).find((x) => x.includes("@"));
-    if (e && EMAIL_RE.test(e.toLowerCase()) && !out.includes(e.toLowerCase())) out.push(e.toLowerCase());
+    const cols = linha.split(/\t|;/).map((c) => c.trim()).filter(Boolean);
+    const tokens = cols.length > 1 ? cols : linha.split(/\s{2,}|,/).map((c) => c.trim()).filter(Boolean);
+    const email = (linha.match(/[^\s;,\t]+@[^\s;,\t]+/) || [])[0]?.toLowerCase();
+    if (!email || !EMAIL_RE.test(email) || out.some((o) => o.email === email)) continue;
+    const cpfTxt = (linha.match(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/) || [])[0];
+    const cpf = cpfTxt ? cpfDigits(cpfTxt) : "";
+    const nome = tokens.find((t) => !t.includes("@") && /[A-Za-zÀ-ú]{2,}\s+[A-Za-zÀ-ú]{2,}/.test(t) && !/\d/.test(t)) || "";
+    out.push({ email, cpf: cpfValido(cpf) ? cpf : "", cpfInvalido: !!cpf && !cpfValido(cpf), nome });
   }
   return out;
+}
+
+function cpfValido(c) {
+  if (!/^\d{11}$/.test(c) || /^(\d)\1+$/.test(c)) return false;
+  const d = c.split("").map(Number);
+  for (const n of [9, 10]) {
+    let s = 0;
+    for (let i = 0; i < n; i++) s += d[i] * (n + 1 - i);
+    if (((s * 10) % 11) % 10 !== d[n]) return false;
+  }
+  return true;
 }
 
 // casa cada e-mail com uma vendedora do CRM: e-mail igual; senão primeiro + último nome do e-mail (bruna.corcione)
@@ -40,7 +58,8 @@ function casar(email, vendedoras) {
 export async function previewImportAction(_prev, formData) {
   const actor = await requireAdmin();
   await ensureSchema();
-  const emails = emailsDe(formData.get("lista"));
+  const entradas = linhasDe(formData.get("lista"));
+  const emails = entradas.map((e) => e.email);
   if (!emails.length) return { error: "Nenhum e-mail encontrado na lista." };
   if (emails.length > 100) return { error: "Importe no máximo 100 por vez." };
   let vendedoras;
@@ -51,10 +70,19 @@ export async function previewImportAction(_prev, formData) {
   }
   const existentes = new Set((await sql()`SELECT lower(email) AS e FROM users WHERE lower(email) = ANY(${emails})`).map((r) => r.e));
   const usados = new Set((await sql()`SELECT crm_cpf FROM users WHERE crm_cpf IS NOT NULL`).map((r) => cpfDigits(r.crm_cpf)));
-  const linhas = emails.map((email) => ({ email, existe: existentes.has(email), ...casar(email, vendedoras) }));
+  // CPF que veio na planilha vale mais que a busca; se não estiver no CRM, entra na lista com o nome da planilha
+  for (const e of entradas) {
+    if (e.cpf && !vendedoras.some((v) => v.cpf === e.cpf)) vendedoras.push({ cpf: e.cpf, nome: e.nome || `CPF ${e.cpf}`, inativa: false, foraDoCrm: true });
+  }
+  const linhas = entradas.map((e) => ({
+    email: e.email,
+    existe: existentes.has(e.email),
+    ...(e.cpf ? { cpf: e.cpf, como: "planilha" } : casar(e.email, vendedoras)),
+    ...(e.cpfInvalido ? { como: "CPF da planilha inválido" } : {}),
+  }));
   return {
     linhas: linhas.map((l) => ({ ...l, cpfEmUso: !!l.cpf && usados.has(l.cpf) })),
-    vendedoras: vendedoras.map((v) => ({ cpf: v.cpf, nome: v.nome || `CPF ${v.cpf}`, inativa: !!v.inativa })),
+    vendedoras: vendedoras.map((v) => ({ cpf: v.cpf, nome: v.nome || `CPF ${v.cpf}`, inativa: !!v.inativa, foraDoCrm: !!v.foraDoCrm })),
   };
 }
 
@@ -87,7 +115,7 @@ export async function createImportAction(_prev, formData) {
     if (cpf.length !== 11) { erros.push(`${email}: escolha a vendedora (CPF)`); continue; }
     const [ja] = await db`SELECT id FROM users WHERE lower(email) = ${email}`;
     if (ja) { erros.push(`${email}: já existe`); continue; }
-    const name = titulo(nomePorCpf[cpf] || email.split("@")[0].replace(/[._-]+/g, " ")) || email;
+    const name = titulo(nomePorCpf[cpf] || it.nome || email.split("@")[0].replace(/[._-]+/g, " ")) || email;
     const temp = temporaryPassword();
     const [u] = await db`INSERT INTO users (name, email, password_hash, must_change_password)
       VALUES (${name}, ${email}, ${await hashPassword(temp)}, TRUE) RETURNING id`;
