@@ -525,7 +525,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={fiscal ? "Buscar cliente ou produto…" : "Buscar referência ou descrição…"}
+          placeholder={fiscal ? "Buscar cliente ou produto…" : "Buscar referência…"}
           aria-label={fiscal ? "Buscar cliente ou produto" : "Buscar referência ou descrição"}
           autoComplete="off"
           spellCheck={false}
@@ -565,7 +565,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         </label>
         {!fiscal ? (
           <>
-            <label className="field">
+            <label className="field m-off">
               <span>Cor</span>
               <select value={color} onChange={(e) => setColor(e.target.value)} name="cor">
                 <option value="">Todas</option>
@@ -576,7 +576,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                 ))}
               </select>
             </label>
-            <label className="field">
+            <label className="field m-off">
               <span>Tamanho</span>
               <select value={size} onChange={(e) => setSize(e.target.value)} name="tamanho">
                 <option value="">Todos</option>
@@ -686,7 +686,6 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
               {!fiscal ? (
                 <div className="pbi">
                   <div className="pbi-filtros">
-                    <CheckList title="Referência" options={refOptions} value={refSel} onChange={setRefSel} />
                     <CheckList title="Cor" options={colorOptions} value={colorSel} onChange={setColorSel} />
                     <CheckList title="Tam." options={[...sizeOptions].sort(sizeCmp)} value={sizeSel} onChange={setSizeSel} />
                   </div>
@@ -720,8 +719,8 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                         {viewRows.slice(0, ROW_LIMIT).map((r, i) => (
                           <tr key={`${r.reference}|${r.color}|${r.size}|${r.branchCode}|${i}`}>
                             <td className="mono" translate="no">{r.reference}</td>
-                            <td>{baseName(r.name, r.size)}</td>
-                            <td>{r.color}</td>
+                            <td className="pbi-mini">{baseName(r.name, r.size)}</td>
+                            <td className="pbi-mini">{r.color}</td>
                             <td>{nameOf[r.branchCode] || r.branchCode}</td>
                             <td className="mono">{r.size}</td>
                             <td className="num">
