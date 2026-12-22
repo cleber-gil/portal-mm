@@ -93,6 +93,8 @@
   .estoque .m-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; padding: 10px 0; outline: none; box-shadow: none; }
   .estoque .m-search button { border: 0; background: var(--surface-2); border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; color: var(--text-2); }
   .estoque .filters .busca-field, .estoque .filters .m-off { display: none; }
+  /* loja e peças fora já aparecem em cada linha da tabela: no celular o bloco Filtros some */
+  .estoque .m-collapse { display: none; }
   .estoque .filters { grid-template-columns: 1fr 1fr; }
   .estoque .metrics.stockbar .stores { display: none; }
   /* o resumo da busca já diz peças/lojas: os cartões só empurravam as fichas para baixo */
