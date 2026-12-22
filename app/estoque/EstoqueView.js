@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Icon } from "../_components/icons";
 import MobileCollapse from "../_components/MobileCollapse";
 
@@ -535,6 +536,11 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
           </p>
         </div>
         <div className="row no-print" style={{ gap: 8 }}>
+          {canMatrix ? (
+            <Link className="btn secondary" href="/estoque/materia-prima">
+              Matéria-prima
+            </Link>
+          ) : null}
           <button className="btn secondary" onClick={load} disabled={loading}>
             {loading ? "Atualizando…" : "Atualizar"}
           </button>
