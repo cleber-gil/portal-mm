@@ -94,14 +94,14 @@ export function RailNav({ user, active, className = "" }) {
 }
 
 // topo comum a todas as páginas: Voltar + marca, pílula de módulos (Início sempre presente) e usuário
-export function TopNav({ user, active }) {
+export function TopNav({ user, active, inicio = false }) {
   const solo = soloModule(user);
   const allowed = solo ? [] : navModules(user);
   const manager = user.role === "admin" || user.role === "gestor";
   return (
     <header className="dash-top">
       <div className="dash-left">
-        <BackButton />
+        {inicio ? null : <BackButton />}
         <Link href="/" className="dash-brand" aria-label="Início">
           <img src="/mm-emblema.webp" alt="" width="20" height="28" className="spark" />
           <span translate="no">MARTHA MEDEIROS</span>

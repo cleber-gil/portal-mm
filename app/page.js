@@ -125,7 +125,7 @@ export default async function Home({ searchParams }) {
       <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
       <RailNav user={user} className="home-rail" />
       <div className="dash-frame">
-        <TopNav user={user} />
+        <TopNav user={user} inicio />
         <main id="conteudo" tabIndex={-1} className="nh-wrap">
           <p className="nh-hello">
             {greeting()}, <b>{user.name.split(" ")[0]}</b>. <span className="nh-date">{today}</span>
