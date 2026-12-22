@@ -95,6 +95,8 @@
   .estoque .filters .busca-field { display: none; }
   .estoque .filters { grid-template-columns: 1fr 1fr; }
   .estoque .metrics.stockbar .stores { display: none; }
+  /* o resumo da busca já diz peças/lojas: os cartões só empurravam as fichas para baixo */
+  .estoque .metrics.stockbar:not(.fiscalbar) { display: none; }
   .estoque .m-hide { display: none; }
   .estoque .layout > section:last-child { background: transparent; box-shadow: none; border: 0; padding: 0; }
   .estoque .section-title { display: none; }
