@@ -155,6 +155,34 @@ function RefCards({ rows, nameOf, colorOf, priceOf, term, money, qty }) {
   );
 }
 
+// caixa de filtro com pesquisa e itens para marcar (como o segmentador do Power BI)
+function CheckList({ title, options, value, onChange }) {
+  const [q, setQ] = useState("");
+  const t = q.trim().toUpperCase();
+  const list = (t ? options.filter((o) => String(o).toUpperCase().includes(t)) : options).slice(0, 200);
+  const toggle = (o) => onChange(value.includes(o) ? value.filter((x) => x !== o) : [...value, o]);
+  return (
+    <div className="pbi-box">
+      <div className="pbi-box-h">
+        <b>{title}</b>
+        {value.length ? <button type="button" onClick={() => onChange([])} aria-label={`Limpar ${title}`}>limpar ({value.length})</button> : null}
+      </div>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pesquisar" aria-label={`Pesquisar ${title}`} autoComplete="off" spellCheck={false} />
+      <ul>
+        {list.map((o) => (
+          <li key={o}>
+            <label>
+              <input type="checkbox" checked={value.includes(o)} onChange={() => toggle(o)} />
+              <span>{o}</span>
+            </label>
+          </li>
+        ))}
+        {!list.length ? <li className="muted">nada</li> : null}
+      </ul>
+    </div>
+  );
+}
+
 // uma cor fixa por loja (pela ordem do cadastro), a mesma nas barras e na tabela
 const STORE_COLORS = ["#c9a35b", "#e39a6f", "#7fae8f", "#d4848f", "#9a8cc4", "#d8b84a", "#6fa7a3", "#b07a5a", "#8a8a8a"];
 
@@ -198,6 +226,10 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
   const [size, setSize] = useState("");
   const [open, setOpen] = useState(null);
   const [onlyOut, setOnlyOut] = useState(false);
+  // filtros de marcar (celular, estilo Power BI): referência, cor e tamanho, vários de cada
+  const [refSel, setRefSel] = useState([]);
+  const [colorSel, setColorSel] = useState([]);
+  const [sizeSel, setSizeSel] = useState([]);
   const [outside, setOutside] = useState(null);
   const [outsideError, setOutsideError] = useState("");
   const fiscal = FISCAL.has(view);
@@ -267,6 +299,9 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
     setColor("");
     setSize("");
     setOpen(null);
+    setRefSel([]);
+    setColorSel([]);
+    setSizeSel([]);
   }
 
   const branchChoices = branches.filter((b) => (view === "matrix" ? b.code === 1 : view === "stores" ? b.code !== 1 : true));
@@ -303,7 +338,10 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
       (!term || (String(ref) + String(name)).toUpperCase().replace(/\s+/g, "").includes(term)) &&
       (!color || c === color) &&
       (!size || s === size) &&
-      (!branch || b === Number(branch));
+      (!branch || b === Number(branch)) &&
+      (!refSel.length || refSel.includes(ref)) &&
+      (!colorSel.length || colorSel.includes(c)) &&
+      (!sizeSel.length || sizeSel.includes(s));
     const known = new Set();
     const rows = [];
     for (const p of products) {
@@ -330,7 +368,8 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
     return (onlyOut ? rows.filter((r) => r.out) : rows).sort((a, b) =>
       onlyOut ? outQty(b) - outQty(a) || b.branchStock - a.branchStock : b.branchStock - a.branchStock || outQty(b) - outQty(a)
     );
-  }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices]);
+  }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices, refSel, colorSel, sizeSel]);
+  const refOptions = useMemo(() => [...new Set(products.map((p) => p.reference).filter(Boolean))].sort(), [products]);
 
 
   // ---------- condicional/consignado ----------
@@ -572,6 +611,9 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
             setColor("");
             setSize("");
             setOnlyOut(false);
+            setRefSel([]);
+            setColorSel([]);
+            setSizeSel([]);
           }}
         >
           <Icon name="fechar" size={16} /> Limpar
@@ -642,7 +684,65 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                 </span>
               </div>
               {!fiscal ? (
-                <RefCards rows={viewRows} nameOf={nameOf} colorOf={colorOf} priceOf={priceOf} term={search.trim()} money={money} qty={qty} />
+                <div className="pbi">
+                  <div className="pbi-filtros">
+                    <CheckList title="Referência" options={refOptions} value={refSel} onChange={setRefSel} />
+                    <CheckList title="Cor" options={colorOptions} value={colorSel} onChange={setColorSel} />
+                    <CheckList title="Tam." options={[...sizeOptions].sort(sizeCmp)} value={sizeSel} onChange={setSizeSel} />
+                  </div>
+                  {search.trim() || refSel.length || colorSel.length || sizeSel.length ? (
+                    <div className="m-resumo" role="status">
+                      {stockRows.length === 0 ? (
+                        <>Nada encontrado. Confira a busca ou desmarque filtros.</>
+                      ) : (
+                        <>
+                          {search.trim() ? <><b>“{search.trim()}”</b>: </> : null}
+                          {qty(new Set(stockRows.map((r) => r.reference)).size)} ref. ·{" "}
+                          <b>{qty(stockRows.reduce((t, r) => t + r.branchStock, 0))} peças</b> em {qty(new Set(stockRows.filter((r) => r.branchStock > 0).map((r) => r.branchCode)).size)} lojas
+                          {stockRows.some((r) => r.out) ? ` · ${qty(stockRows.reduce((t, r) => t + outQty(r), 0))} fora` : ""}
+                        </>
+                      )}
+                    </div>
+                  ) : null}
+                  <div className="pbi-tabela">
+                    <table>
+                      <thead>
+                        <tr>
+                          <Th k="ref">Referência</Th>
+                          <Th k="desc">Descrição</Th>
+                          <Th k="cor">Cor</Th>
+                          <Th k="loja">Loja</Th>
+                          <Th k="tam">Tam</Th>
+                          <Th k="saldo" num>Saldo</Th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {viewRows.slice(0, ROW_LIMIT).map((r, i) => (
+                          <tr key={`${r.reference}|${r.color}|${r.size}|${r.branchCode}|${i}`}>
+                            <td className="mono" translate="no">{r.reference}</td>
+                            <td>{baseName(r.name, r.size)}</td>
+                            <td>{r.color}</td>
+                            <td>{nameOf[r.branchCode] || r.branchCode}</td>
+                            <td className="mono">{r.size}</td>
+                            <td className="num">
+                              {qty(r.branchStock)}
+                              {outQty(r) ? <sup title="fora (condicional/consignação)">+{qty(outQty(r))}</sup> : null}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <td colSpan={5}>Total{stockRows.length > ROW_LIMIT ? ` (mostrando ${qty(ROW_LIMIT)} de ${qty(stockRows.length)} linhas)` : ""}</td>
+                          <td className="num">{qty(stockRows.reduce((t, r) => t + r.branchStock, 0))}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                  <div className="pbi-lojas">
+                    <Bars title="Saldo por loja" rows={perBranch} />
+                  </div>
+                </div>
               ) : null}
               <div className={`table-wrap${fiscal ? "" : " m-hide"}`} style={{ maxHeight: 640 }}>
                 {fiscal ? (
