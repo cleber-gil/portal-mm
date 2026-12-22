@@ -36,18 +36,13 @@ const Wa = () => (
   </svg>
 );
 
-// ---------- seção recolhível (lembra a escolha no aparelho) ----------
+// ---------- seção recolhível: sempre abre mostrando os widgets (recolher vale só até sair da tela) ----------
 export function WidgetsSection({ updated, children }) {
   const [aberto, setAberto] = useState(true);
   useEffect(() => {
-    try { if (localStorage.getItem("pmm:widgets") === "0") setAberto(false); } catch {}
+    try { localStorage.removeItem("pmm:widgets"); } catch {}
   }, []);
-  const alternar = () => {
-    setAberto((a) => {
-      try { localStorage.setItem("pmm:widgets", a ? "0" : "1"); } catch {}
-      return !a;
-    });
-  };
+  const alternar = () => setAberto((a) => !a);
   return (
     <section className="nh-widgets" aria-labelledby="nh-wt">
       <div className="nh-wh">
