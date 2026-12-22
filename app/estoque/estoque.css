@@ -91,7 +91,8 @@
     padding: 4px 6px 4px 14px; margin-bottom: 10px; color: var(--muted);
   }
   .estoque .m-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; padding: 10px 0; outline: none; box-shadow: none; }
-  .estoque .m-search button { border: 0; background: var(--surface-2); border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; color: var(--text-2); }
+  .estoque .m-search .m-limpar { border: 0; background: var(--surface-2); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; color: var(--text-2); flex: none; }
+  .estoque .m-search .m-buscar { border: 0; background: var(--solid); color: #fff; border-radius: 999px; padding: 0 16px; height: 38px; font-weight: 600; font-size: 14px; flex: none; }
   .estoque .filters .busca-field, .estoque .filters .m-off { display: none; }
   /* loja e peças fora já aparecem em cada linha da tabela: no celular o bloco Filtros some */
   .estoque .m-collapse { display: none; }

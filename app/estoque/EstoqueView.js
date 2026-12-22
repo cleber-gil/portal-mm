@@ -222,6 +222,9 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
   const [error, setError] = useState("");
   const [branch, setBranch] = useState(branches.some((b) => String(b.code) === String(initialBranch)) ? String(initialBranch) : "");
   const [search, setSearch] = useState(initialSearch);
+  // celular: o texto digitado só filtra ao tocar em Buscar (ou Enter)
+  const [draft, setDraft] = useState(initialSearch);
+  useEffect(() => setDraft(search), [search]);
   const [color, setColor] = useState("");
   const [size, setSize] = useState("");
   const [open, setOpen] = useState(null);
@@ -519,24 +522,33 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         </span>
       </div>
 
-      <div className="m-search no-print">
+      <form
+        className="m-search no-print"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(draft);
+          e.currentTarget.querySelector("input")?.blur();
+        }}
+      >
         <Icon name="busca" size={18} />
         <input
           type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
           placeholder={fiscal ? "Buscar cliente ou produto…" : "Buscar referência…"}
-          aria-label={fiscal ? "Buscar cliente ou produto" : "Buscar referência ou descrição"}
+          aria-label={fiscal ? "Buscar cliente ou produto" : "Buscar referência"}
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
         />
-        {search ? (
-          <button type="button" aria-label="Limpar busca" onClick={() => setSearch("")}>
+        {draft ? (
+          <button type="button" className="m-limpar" aria-label="Limpar busca" onClick={() => { setDraft(""); setSearch(""); }}>
             <Icon name="fechar" size={16} />
           </button>
         ) : null}
-      </div>
+        <button type="submit" className="m-buscar">Buscar</button>
+      </form>
 
       <MobileCollapse summary={[branch && (nameOf[branch] || branch), color, size && `tam. ${size}`, onlyOut && "só fora"].filter(Boolean).join(" · ")}>
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Filtros">
