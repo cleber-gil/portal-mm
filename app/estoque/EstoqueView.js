@@ -216,7 +216,7 @@ function Bars({ title, rows }) {
   );
 }
 
-export default function EstoqueView({ branches, restricted, canMatrix, initialView = "stores", initialBranch = "", initialSearch = "" }) {
+export default function EstoqueView({ branches, restricted, canMatrix, canRawMaterial = false, initialView = "stores", initialBranch = "", initialSearch = "" }) {
   const views = VIEWS.filter((v) => v.id !== "matrix" || canMatrix);
   const nameOf = useMemo(() => Object.fromEntries(branches.map((b) => [b.code, b.name])), [branches]);
   const colorOf = useMemo(() => Object.fromEntries(branches.map((b, i) => [b.code, STORE_COLORS[i % STORE_COLORS.length]])), [branches]);
@@ -536,7 +536,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
           </p>
         </div>
         <div className="row no-print" style={{ gap: 8 }}>
-          {canMatrix ? (
+          {canRawMaterial ? (
             <Link className="btn secondary" href="/estoque/materia-prima">
               Matéria-prima
             </Link>

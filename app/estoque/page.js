@@ -3,6 +3,7 @@ import EstoqueView from "./EstoqueView";
 import { requireModule } from "@/lib/core/auth";
 import { visibleBranches } from "@/lib/core/access";
 import { BRANCHES } from "@/lib/config/branches";
+import { canSeeRawMaterial } from "@/lib/estoque/rawMaterialAccess";
 import "./estoque.css";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default async function EstoquePage({ searchParams }) {
         branches={branches}
         restricted={allowed !== null}
         canMatrix={allowed === null || allowed.includes(1)}
+        canRawMaterial={canSeeRawMaterial(user)}
         initialView={ABAS[searchParams?.aba] || "stores"}
         initialBranch={searchParams?.loja || ""}
         initialSearch={String(searchParams?.busca || "").slice(0, 80)}
