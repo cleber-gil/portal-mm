@@ -759,12 +759,12 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                     <table>
                       <thead>
                         <tr>
-                          <Th k="ref">Referência</Th>
-                          <Th k="desc">Descrição</Th>
-                          <Th k="cor">Cor</Th>
-                          <Th k="loja">Loja</Th>
-                          <Th k="tam">Tam</Th>
-                          <Th k="saldo" num>Saldo</Th>
+                          <Th k="ref" title="Referência">REF.</Th>
+                          <Th k="desc" title="Descrição">DESC.</Th>
+                          <Th k="cor" title="Cor">COR</Th>
+                          <Th k="loja" title="Loja">LJ</Th>
+                          <Th k="tam" title="Tamanho">TM</Th>
+                          <Th k="saldo" num title="Saldo na loja">SLDO</Th>
                         </tr>
                       </thead>
                       <tbody>
