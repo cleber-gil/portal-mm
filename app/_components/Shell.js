@@ -4,6 +4,7 @@ import { MODULES } from "@/lib/config/modules";
 import { logoutAction } from "@/app/actions";
 import { Icon } from "./icons";
 import BackButton, { NavTracker } from "./BackButton";
+import KeyboardWatch from "./KeyboardWatch";
 
 const ROLE_NAME = { admin: "Administrador", gestor: "Gestor", usuario: "Usuário" };
 
@@ -156,6 +157,7 @@ export default function Shell({ user, active, children }) {
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
+      <KeyboardWatch />
       <RailNav user={user} active={active} className="home-rail" />
       <div className="main">
         <TopNav user={user} active={active} />
