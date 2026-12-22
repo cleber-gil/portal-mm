@@ -163,3 +163,10 @@
   .estoque .pbi-lojas .section-title h2 { font-size: 12px; }
   .estoque .pbi-lojas .bar { grid-template-columns: minmax(0, 90px) minmax(0, 1fr) 48px; }
 }
+
+@media (max-width: 760px) {
+  .estoque .toolbar .tabs { display: none; }
+  .estoque .pbi-tabela tr.has-out { cursor: pointer; }
+  .estoque .pbi-tabela tr.pbi-sub td { background: var(--warn-soft) !important; font-size: 10.5px; line-height: 1.4; }
+  .estoque .pbi-tabela tr.pbi-sub .chip { font-size: 9.5px; padding: 1px 6px; }
+}

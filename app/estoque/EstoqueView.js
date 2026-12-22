@@ -256,6 +256,33 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
   const prices = priceData?.prices || {};
   const priceOf = (r) => prices[`${r.reference}|${r.color}|${r.size}`] || null;
 
+  // celular: uma tela só (sem abas), com a Matriz entrando como mais uma loja nas linhas
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 760px)");
+    const upd = () => setMobile(mq.matches);
+    upd();
+    mq.addEventListener?.("change", upd);
+    return () => mq.removeEventListener?.("change", upd);
+  }, []);
+  useEffect(() => {
+    if (mobile && view !== "stores") switchView("stores");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mobile]);
+  const [matrixData, setMatrixData] = useState(null);
+  useEffect(() => {
+    if (!mobile || !canMatrix || view !== "stores") return undefined;
+    let off = false;
+    const go = () =>
+      fetch("/api/estoque/saldo?scope=matrix")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((b) => { if (!off && b?.products) setMatrixData(b); })
+        .catch(() => {});
+    go();
+    const t = window.setInterval(go, REFRESH_MS);
+    return () => { off = true; window.clearInterval(t); };
+  }, [mobile, canMatrix, view]);
+
   const load = useCallback(() => {
     setLoading(true);
     setError("");
@@ -310,7 +337,10 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
   const branchChoices = branches.filter((b) => (view === "matrix" ? b.code === 1 : view === "stores" ? b.code !== 1 : true));
 
   // ---------- saldo (lojas/matriz) ----------
-  const products = !fiscal ? data?.products ?? [] : [];
+  const products = useMemo(
+    () => (fiscal ? [] : [...(data?.products ?? []), ...(mobile && view === "stores" && matrixData?.products ? matrixData.products : [])]),
+    [fiscal, data, mobile, view, matrixData]
+  );
   const outEntries = useMemo(() => (!fiscal ? outside?.entries ?? [] : []), [fiscal, outside]);
   const colorOptions = useMemo(
     () => [...new Set([...products, ...outEntries].map((p) => p.color).filter(Boolean))].sort(),
@@ -360,6 +390,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
     }
     // peça que saiu inteira da loja: entra com saldo 0
     const allowedCodes = new Set(branchChoices.map((b) => b.code));
+    if (mobile && view === "stores" && canMatrix) allowedCodes.add(1);
     for (const [key, out] of outIndex) {
       if (known.has(key)) continue;
       const e = out.sample;
@@ -371,7 +402,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
     return (onlyOut ? rows.filter((r) => r.out) : rows).sort((a, b) =>
       onlyOut ? outQty(b) - outQty(a) || b.branchStock - a.branchStock : b.branchStock - a.branchStock || outQty(b) - outQty(a)
     );
-  }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices, refSel, colorSel, sizeSel]);
+  }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices, refSel, colorSel, sizeSel, mobile, view, canMatrix]);
   // caixas Cor/Tam. do celular: só o que existe na referência pesquisada
   const [pbiColors, pbiSizes] = useMemo(() => {
     const term = search.trim().toUpperCase().replace(/\s+/g, "");
@@ -737,8 +768,12 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                         </tr>
                       </thead>
                       <tbody>
-                        {viewRows.slice(0, ROW_LIMIT).map((r, i) => (
-                          <tr key={`${r.reference}|${r.color}|${r.size}|${r.branchCode}|${i}`}>
+                        {viewRows.slice(0, ROW_LIMIT).map((r, i) => {
+                          const k = `${r.reference}|${r.color}|${r.size}|${r.branchCode}|${i}`;
+                          const aberto = r.out && open === k;
+                          return (
+                          <Fragment key={k}>
+                          <tr className={r.out ? "has-out" : undefined} onClick={r.out ? () => setOpen(aberto ? null : k) : undefined}>
                             <td className="mono" translate="no">{r.reference}</td>
                             <td className="pbi-mini">{baseName(r.name, r.size)}</td>
                             <td className="pbi-mini">{r.color}</td>
@@ -746,10 +781,24 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                             <td className="mono">{r.size}</td>
                             <td className="num">
                               {qty(r.branchStock)}
-                              {outQty(r) ? <sup title="fora (condicional/consignação)">+{qty(outQty(r))}</sup> : null}
+                              {outQty(r) ? <sup title="fora (condicional/consignação): toque para ver com quem está">+{qty(outQty(r))}</sup> : null}
                             </td>
                           </tr>
-                        ))}
+                          {aberto
+                            ? r.out.list.map((e, j) => (
+                                <tr className="pbi-sub" key={`${k}-o${j}`}>
+                                  <td colSpan={6}>
+                                    <span className={`chip out-${e.type}`}>{TYPE_NAME[e.type]}</span>{" "}
+                                    <b>{e.personName || "—"}</b> · {qty(e.quantity)} pç · {qty(e.days)} dias
+                                    {e.sellerNames?.length ? <> · {e.sellerNames.join(", ")}</> : null}
+                                    {e.phone ? <> · <a href={`tel:${String(e.phone).replace(/\D/g, "")}`}>{e.phone}</a></> : null}
+                                  </td>
+                                </tr>
+                              ))
+                            : null}
+                          </Fragment>
+                          );
+                        })}
                       </tbody>
                       <tfoot>
                         <tr>
