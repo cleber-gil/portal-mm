@@ -144,9 +144,10 @@
   .estoque .pbi-tabela { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; max-height: 60vh; overflow: auto; }
   .estoque .pbi-tabela table { width: 100%; border-collapse: collapse; font-size: 10.5px; table-layout: fixed; }
   .estoque .pbi-tabela th, .estoque .pbi-tabela td { white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: none; }
-  .estoque .pbi-tabela th:nth-child(1) { width: 22%; } .estoque .pbi-tabela th:nth-child(2) { width: 31%; }
+  .estoque .pbi-tabela th:nth-child(1) { width: 21%; } .estoque .pbi-tabela th:nth-child(2) { width: 29%; }
   .estoque .pbi-tabela th:nth-child(3) { width: 15%; } .estoque .pbi-tabela th:nth-child(4) { width: 15%; }
-  .estoque .pbi-tabela th:nth-child(5) { width: 7%; } .estoque .pbi-tabela th:nth-child(6) { width: 10%; }
+  .estoque .pbi-tabela th:nth-child(5) { width: 8%; } .estoque .pbi-tabela th:nth-child(6) { width: 12%; }
+  .estoque .pbi-tabela td.num, .estoque .pbi-tabela th:nth-child(6) { padding-right: 8px; }
   .estoque .pbi-tabela th { position: sticky; top: 0; background: var(--surface); z-index: 1; font-size: 9.5px; padding: 6px 4px; text-align: left; }
   .estoque .pbi-tabela th .th-sort { font-size: 9px; padding: 0; gap: 1px; white-space: normal; text-align: left; }
   .estoque .pbi-tabela th .th-arrow { display: none; }
