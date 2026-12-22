@@ -133,6 +133,11 @@ export function TopNav({ user, active }) {
         ) : null /* quem não é gestor não tem botão de senha: troca obrigatória e "Esqueci minha senha" cobrem */}
       </nav>
       <div className="dash-user">
+        {user.role === "admin" ? (
+          <Link className="round" href="/celular" aria-label="Ver as telas no formato de celular" title="Ver no celular">
+            <Icon name="celular" size={16} />
+          </Link>
+        ) : null}
         <form action={logoutAction}>
           <button type="submit" className="round" aria-label="Sair" title="Sair">
             <Icon name="sair" size={16} />

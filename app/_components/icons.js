@@ -27,12 +27,14 @@ import {
   ClockCounterClockwise,
   ArrowCounterClockwise,
   GearSix,
+  DeviceMobile,
 } from "@phosphor-icons/react";
 
 const WEIGHT = "regular";
 
 export function Icon({ name, size = 18, ...rest }) {
   const map = {
+    celular: DeviceMobile,
     cadastro: Package,
     vendas: ChartLineUp,
     estoque: Warehouse,
