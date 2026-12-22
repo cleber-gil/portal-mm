@@ -52,6 +52,9 @@ const baseName = (name, size) => {
   return sz && n.toUpperCase().endsWith(" " + sz.toUpperCase()) ? n.slice(0, -sz.length - 1) : n;
 };
 const CARD_LIMIT = 60;
+// nome curto da loja para a tabela do celular
+const LOJA_CURTA = { 1: "Matriz", 2: "E.Santo", 5: "Melo", 6: "Iguat.", 7: "Tang.", 9: "Goiân.", 10: "Noiva", 11: "Curit.", 12: "Flamb." };
+const lojaCurta = (code, nome) => LOJA_CURTA[code] || (String(nome || code).length > 7 ? String(nome).slice(0, 5) + "." : String(nome || code));
 
 // celular: uma ficha por referência + cor, com a grade loja × tamanho (mostra onde tem o tamanho que a cliente quer)
 function RefCards({ rows, nameOf, colorOf, priceOf, term, money, qty }) {
@@ -785,7 +788,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                               })()}
                             </td>
                             <td className="pbi-mini">{r.color}</td>
-                            <td>{nameOf[r.branchCode] || r.branchCode}</td>
+                            <td title={nameOf[r.branchCode] || ""}>{lojaCurta(r.branchCode, nameOf[r.branchCode])}</td>
                             <td className="mono">{r.size}</td>
                             <td className="num">
                               {qty(r.branchStock)}
