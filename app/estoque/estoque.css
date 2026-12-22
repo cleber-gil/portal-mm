@@ -139,13 +139,19 @@
   .estoque .pbi-box label span { overflow: hidden; text-overflow: ellipsis; }
   .estoque .pbi-box input[type="checkbox"] { width: 14px; height: 14px; flex: none; margin: 0; }
   .estoque .pbi-tabela { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; max-height: 60vh; overflow: auto; }
-  .estoque .pbi-tabela table { width: 100%; border-collapse: collapse; font-size: 10.5px; table-layout: auto; }
+  .estoque .pbi-tabela table { width: 100%; border-collapse: collapse; font-size: 10.5px; table-layout: fixed; }
+  .estoque .pbi-tabela th, .estoque .pbi-tabela td { white-space: normal; overflow-wrap: anywhere; }
+  .estoque .pbi-tabela th:nth-child(1) { width: 21%; } .estoque .pbi-tabela th:nth-child(2) { width: 33%; }
+  .estoque .pbi-tabela th:nth-child(3) { width: 16%; } .estoque .pbi-tabela th:nth-child(4) { width: 13%; }
+  .estoque .pbi-tabela th:nth-child(5) { width: 8%; } .estoque .pbi-tabela th:nth-child(6) { width: 9%; }
   .estoque .pbi-tabela th { position: sticky; top: 0; background: var(--surface); z-index: 1; font-size: 9.5px; padding: 6px 4px; text-align: left; }
-  .estoque .pbi-tabela th .th-sort { font-size: 9.5px; padding: 0; gap: 2px; }
+  .estoque .pbi-tabela th .th-sort { font-size: 9px; padding: 0; gap: 1px; white-space: normal; text-align: left; }
+  .estoque .pbi-tabela th .th-arrow { display: none; }
+  .estoque .pbi-tabela th[aria-sort="ascending"] .th-arrow, .estoque .pbi-tabela th[aria-sort="descending"] .th-arrow { display: inline; }
   .estoque .pbi-tabela td { padding: 4px 4px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.25; }
   .estoque .pbi-tabela tbody tr:nth-child(even) td { background: var(--surface-2); }
-  .estoque .pbi-tabela td.mono { white-space: nowrap; font-size: 10px; }
-  .estoque .pbi-tabela td.num { text-align: right; font-weight: 600; white-space: nowrap; }
+  .estoque .pbi-tabela td.mono { font-size: 9.5px; }
+  .estoque .pbi-tabela td.num { text-align: right; font-weight: 600; }
   .estoque .pbi-tabela sup { color: var(--warn); font-size: 8px; margin-left: 1px; }
   .estoque .pbi-tabela tfoot td { position: sticky; bottom: 0; background: var(--surface); font-weight: 700; border-top: 2px solid var(--line); }
   .estoque .pbi-lojas { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
