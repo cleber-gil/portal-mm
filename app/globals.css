@@ -206,6 +206,7 @@ tr:last-child td { border-bottom: none; }
 
 /* ---------- métricas em cartões ---------- */
 .metrics { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+.metrics.metrics-4 { grid-template-columns: repeat(4, 1fr); }
 .metric {
   position: relative; overflow: hidden; padding: 20px 22px; background: var(--surface); border-radius: var(--radius-lg);
   border: 1px solid var(--line); box-shadow: var(--shadow);
@@ -315,7 +316,7 @@ tr:last-child td { border-bottom: none; }
   .auth-side .statement h1 { font-size: 26px; }
   .auth-main { padding: 20px 12px 40px; }
   .auth-form { padding: 24px; }
-  .metrics { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metrics, .metrics.metrics-4 { grid-template-columns: 1fr 1fr; gap: 10px; }
   .metric:first-child { grid-column: 1 / -1; }
   .bulkbar { grid-template-columns: 1fr; bottom: 92px; }
   input, select { font-size: 16px; } /* evita zoom no iOS */

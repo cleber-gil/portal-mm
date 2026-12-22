@@ -55,7 +55,7 @@ export default function ImportForm() {
         />
         <span className="help">Selecione as 3 colunas no Excel, copie (Ctrl+C) e cole. Acentos e espaços são ajustados automaticamente.</span>
       </label>
-      <div className="row">
+      <div className="row m-fill">
         <button className="btn secondary" onClick={() => run(false)} disabled={!text.trim() || !!busy}>
           {busy === "Simulando…" ? busy : "Simular"}
         </button>
@@ -78,7 +78,7 @@ export default function ImportForm() {
               {plan.failed.length ? ` Falharam: ${plan.failed.map((f) => `${f.code} (${f.error})`).join("; ")}` : ""}
             </div>
           ) : null}
-          <div className="metrics" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+          <div className="metrics metrics-4">
             <div className="metric">
               <div className="value">{plan.total}</div>
               <div className="label">linhas lidas ({plan.collections.join(", ")})</div>
@@ -115,8 +115,8 @@ export default function ImportForm() {
             </p>
           ) : null}
 
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap m-cards-wrap">
+            <table className="m-cards">
               <thead>
                 <tr>
                   <th>Código</th>
@@ -129,19 +129,19 @@ export default function ImportForm() {
               <tbody>
                 {plan.plan.map((p) => (
                   <tr key={p.code}>
-                    <td className="mono" translate="no">
+                    <td className="mono m-head" translate="no">
                       {p.totvsCode || p.code}
                     </td>
-                    <td className="text-2">
+                    <td className="text-2 m-full" data-label="Peça">
                       <span className="truncate" title={p.piece}>
                         {p.piece}
                       </span>
                     </td>
-                    <td>
-                      <span className="mono muted">{p.familyCode}</span> {p.family}
+                    <td data-label="Família">
+                      <span><span className="mono muted">{p.familyCode}</span> {p.family}</span>
                     </td>
-                    <td className="text-2">{p.current || "—"}</td>
-                    <td>
+                    <td className="text-2" data-label="Atual no TOTVS">{p.current || "—"}</td>
+                    <td data-label="Situação">
                       <span className={STATUS[p.status].cls}>{STATUS[p.status].label}</span>
                     </td>
                   </tr>

@@ -198,4 +198,5 @@
   .estoque.mp table.m-cards td.m-hide { display: none !important; }
   .estoque.mp .metrics { grid-template-columns: 1fr 1fr; }
   .estoque.mp .toolbar { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .estoque.mp .toolbar .tabs { display: inline-flex; }
 }
