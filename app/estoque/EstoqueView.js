@@ -36,6 +36,125 @@ function download(name, type, content) {
   URL.revokeObjectURL(link.href);
 }
 
+// ordem dos tamanhos: números em ordem; letras PP < P < M < G < GG < XG; resto alfabético
+const SIZE_ORDER = ["PP", "P", "M", "G", "GG", "XG", "XGG", "U", "UN", "UNICO", "ÚNICO"];
+function sizeCmp(a, b) {
+  const na = Number(a), nb = Number(b);
+  if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+  const ia = SIZE_ORDER.indexOf(norm(a)), ib = SIZE_ORDER.indexOf(norm(b));
+  if (ia >= 0 && ib >= 0) return ia - ib;
+  return String(a).localeCompare(String(b), "pt-BR", { numeric: true });
+}
+// nome da peça sem o tamanho no fim (a TOTVS grava "VESTIDO X OFF WHITE 42")
+const baseName = (name, size) => {
+  const n = String(name || "").trim();
+  const sz = String(size || "").trim();
+  return sz && n.toUpperCase().endsWith(" " + sz.toUpperCase()) ? n.slice(0, -sz.length - 1) : n;
+};
+const CARD_LIMIT = 60;
+
+// celular: uma ficha por referência + cor, com a grade loja × tamanho (mostra onde tem o tamanho que a cliente quer)
+function RefCards({ rows, nameOf, colorOf, priceOf, term, money, qty }) {
+  const groups = [];
+  const byKey = new Map();
+  for (const r of rows) {
+    const k = `${r.reference}|${r.color}`;
+    let g = byKey.get(k);
+    if (!g) {
+      g = { key: k, ref: r.reference, name: baseName(r.name, r.size), color: r.color, sizes: new Set(), lojas: new Map(), total: 0, inStore: 0, outs: [], price: null };
+      byKey.set(k, g);
+      groups.push(g);
+    }
+    g.sizes.add(r.size);
+    const l = g.lojas.get(r.branchCode) || {};
+    l[r.size] = { stock: (l[r.size]?.stock || 0) + r.branchStock, out: (l[r.size]?.out || 0) + outQty(r) };
+    g.lojas.set(r.branchCode, l);
+    g.inStore += r.branchStock;
+    g.total += r.branchStock + outQty(r);
+    if (r.out) for (const e of r.out.list) g.outs.push({ ...e, size: r.size });
+    const pr = priceOf(r);
+    if (pr && (!g.price || (pr.promo ?? pr.price) < (g.price.promo ?? g.price.price))) g.price = pr;
+  }
+  groups.sort((a, b) => b.inStore - a.inStore || b.total - a.total);
+  const lojasTot = new Set(rows.filter((r) => r.branchStock > 0).map((r) => r.branchCode)).size;
+  const refsTot = new Set(groups.map((g) => g.ref)).size;
+  return (
+    <div className="m-cards">
+      {term ? (
+        <div className="m-resumo" role="status">
+          {groups.length === 0 ? (
+            <>Nada encontrado para <b>“{term}”</b>. Confira a referência ou tente parte da descrição.</>
+          ) : (
+            <>
+              <b>“{term}”</b>: {qty(refsTot)} {refsTot === 1 ? "referência" : "referências"} · {qty(groups.length)} {groups.length === 1 ? "cor" : "cores"} ·{" "}
+              <b>{qty(groups.reduce((s, g) => s + g.inStore, 0))} peças</b> em {qty(lojasTot)} {lojasTot === 1 ? "loja" : "lojas"}
+            </>
+          )}
+        </div>
+      ) : (
+        <p className="small muted m-dica">Digite a referência ou parte da descrição para ver em quais lojas e tamanhos a peça está.</p>
+      )}
+      {groups.slice(0, CARD_LIMIT).map((g) => {
+        const sizes = [...g.sizes].sort(sizeCmp);
+        const lojas = [...g.lojas.entries()].sort((a, b) => String(nameOf[a[0]] || "").localeCompare(String(nameOf[b[0]] || "")));
+        return (
+          <article className="m-card" key={g.key}>
+            <header>
+              <span className="mono m-ref" translate="no">{g.ref}</span>
+              <span className="m-total">{qty(g.inStore)} {g.inStore === 1 ? "peça" : "peças"}</span>
+            </header>
+            <h3>{g.name}</h3>
+            <p className="m-sub">
+              <span>{g.color || "—"}</span>
+              {g.price ? (
+                g.price.promo ? (
+                  <span><s>{money(g.price.price)}</s> <b>{money(g.price.promo)}</b></span>
+                ) : (
+                  <b>{money(g.price.price)}</b>
+                )
+              ) : null}
+            </p>
+            <div className="m-grade" style={{ "--cols": sizes.length }}>
+              <span className="m-h">Loja</span>
+              {sizes.map((z) => <span className="m-h m-num" key={z}>{z}</span>)}
+              {lojas.map(([code, l]) => (
+                <Fragment key={code}>
+                  <span className="m-loja"><span className="store-dot" style={{ background: colorOf[code] || "#8a8a8a" }} aria-hidden="true" />{nameOf[code] || code}</span>
+                  {sizes.map((z) => {
+                    const c = l[z];
+                    return (
+                      <span key={z} className={`m-num${!c?.stock ? " m-zero" : ""}`}>
+                        {c?.stock ? qty(c.stock) : "–"}
+                        {c?.out ? <sup title="fora (condicional/consignação)">+{qty(c.out)}</sup> : null}
+                      </span>
+                    );
+                  })}
+                </Fragment>
+              ))}
+            </div>
+            {g.outs.length ? (
+              <details className="m-fora">
+                <summary>{qty(g.outs.reduce((s, e) => s + (Number(e.quantity) || 0), 0))} fora da loja (condicional/consignação)</summary>
+                <ul>
+                  {g.outs.map((e, i) => (
+                    <li key={i}>
+                      <span className={`chip out-${e.type}`}>{TYPE_LABEL[e.type]}</span> <b>{e.personName || "—"}</b> · tam. {e.size} · {nameOf[e.branchCode] || e.branchCode} · {qty(e.days)} dias
+                      {e.sellerNames?.length ? <span className="muted"> · {e.sellerNames.join(", ")}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </article>
+        );
+      })}
+      {groups.length > CARD_LIMIT ? (
+        <p className="small muted m-dica">Mostrando {CARD_LIMIT} de {qty(groups.length)}. Digite mais da referência para afinar.</p>
+      ) : null}
+    </div>
+  );
+}
+
 // uma cor fixa por loja (pela ordem do cadastro), a mesma nas barras e na tabela
 const STORE_COLORS = ["#c9a35b", "#e39a6f", "#7fae8f", "#d4848f", "#9a8cc4", "#d8b84a", "#6fa7a3", "#b07a5a", "#8a8a8a"];
 
@@ -361,7 +480,26 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
         </span>
       </div>
 
-      <MobileCollapse>
+      <div className="m-search no-print">
+        <Icon name="busca" size={18} />
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={fiscal ? "Buscar cliente ou produto…" : "Buscar referência ou descrição…"}
+          aria-label={fiscal ? "Buscar cliente ou produto" : "Buscar referência ou descrição"}
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="search"
+        />
+        {search ? (
+          <button type="button" aria-label="Limpar busca" onClick={() => setSearch("")}>
+            <Icon name="fechar" size={16} />
+          </button>
+        ) : null}
+      </div>
+
+      <MobileCollapse summary={[branch && (nameOf[branch] || branch), color, size && `tam. ${size}`, onlyOut && "só fora"].filter(Boolean).join(" · ")}>
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Filtros">
         <label className="field">
           <span>Loja</span>
@@ -374,7 +512,7 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
             ))}
           </select>
         </label>
-        <label className="field">
+        <label className="field busca-field">
           <span>{fiscal ? "Cliente ou produto" : "Referência ou descrição"}</span>
           <input
             type="search"
@@ -503,7 +641,10 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                   {qty(fiscal ? clientRows.length : stockRows.length)} {fiscal ? "clientes" : "registros"}
                 </span>
               </div>
-              <div className="table-wrap" style={{ maxHeight: 640 }}>
+              {!fiscal ? (
+                <RefCards rows={viewRows} nameOf={nameOf} colorOf={colorOf} priceOf={priceOf} term={search.trim()} money={money} qty={qty} />
+              ) : null}
+              <div className={`table-wrap${fiscal ? "" : " m-hide"}`} style={{ maxHeight: 640 }}>
                 {fiscal ? (
                   <table>
                     <thead>

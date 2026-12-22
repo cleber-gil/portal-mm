@@ -79,3 +79,44 @@
 @media (max-width: 1100px) { .estoque .metrics.stockbar, .estoque .metrics.stockbar.fiscalbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .estoque .stockbar .stores { grid-column: 1 / -1; } }
 .estoque .layout > section:only-child { position: static; }
 .estoque .store-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+
+/* ---------- celular: busca em cima, filtros depois, resultado em fichas ---------- */
+.estoque .m-search, .estoque .m-cards { display: none; }
+@media (max-width: 760px) {
+  .estoque .head .row { display: none; }
+  .estoque .head p { display: none; }
+  .estoque .m-search {
+    display: flex; align-items: center; gap: 8px; position: sticky; top: 8px; z-index: 5;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow);
+    padding: 4px 6px 4px 14px; margin-bottom: 10px; color: var(--muted);
+  }
+  .estoque .m-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; padding: 10px 0; outline: none; box-shadow: none; }
+  .estoque .m-search button { border: 0; background: var(--surface-2); border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; color: var(--text-2); }
+  .estoque .filters .busca-field { display: none; }
+  .estoque .filters { grid-template-columns: 1fr 1fr; }
+  .estoque .metrics.stockbar .stores { display: none; }
+  .estoque .m-hide { display: none; }
+  .estoque .layout > section:last-child { background: transparent; box-shadow: none; border: 0; padding: 0; }
+  .estoque .section-title { display: none; }
+
+  .estoque .m-cards { display: flex; flex-direction: column; gap: 12px; }
+  .estoque .m-resumo { background: var(--accent-soft); color: var(--accent-ink); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+  .estoque .m-dica { text-align: center; padding: 6px 8px; }
+  .estoque .m-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 14px; }
+  .estoque .m-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .estoque .m-ref { font-weight: 600; font-size: 14px; }
+  .estoque .m-total { font-size: 12px; background: var(--surface-2); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .estoque .m-card h3 { font-size: 15px; font-weight: 600; margin: 6px 0 2px; line-height: 1.3; }
+  .estoque .m-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--text-2); margin: 0 0 10px; }
+  .estoque .m-sub s { color: var(--muted); }
+  .estoque .m-grade { display: grid; grid-template-columns: minmax(96px, 1.4fr) repeat(var(--cols), minmax(30px, 1fr)); gap: 0; overflow-x: auto; font-size: 13px; border-top: 1px solid var(--line); }
+  .estoque .m-grade > span { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  .estoque .m-grade .m-h { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .estoque .m-grade .m-num { text-align: center; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .estoque .m-grade .m-zero { color: var(--muted); font-weight: 400; }
+  .estoque .m-grade sup { font-size: 9px; color: var(--warn); margin-left: 1px; font-weight: 600; }
+  .estoque .m-loja { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .estoque .m-fora { margin-top: 10px; font-size: 13px; }
+  .estoque .m-fora summary { cursor: pointer; color: var(--warn); font-weight: 500; }
+  .estoque .m-fora ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+}
