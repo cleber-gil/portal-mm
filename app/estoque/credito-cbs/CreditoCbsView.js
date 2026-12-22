@@ -48,7 +48,7 @@ export default function CreditoCbsView({ isAdmin }) {
   const t = latest?.totals;
 
   return (
-    <div className="estoque">
+    <div className="estoque mp">
       <header className="head">
         <div>
           <div className="eyebrow">
@@ -103,8 +103,8 @@ export default function CreditoCbsView({ isAdmin }) {
             </div>
           </section>
 
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap m-cards-wrap">
+            <table className="m-cards">
               <thead>
                 <tr>
                   <th>Foto</th>
@@ -123,19 +123,19 @@ export default function CreditoCbsView({ isAdmin }) {
               <tbody>
                 {list.map((s) => (
                   <tr key={s.id}>
-                    <td>
-                      nº {s.id} {s.official ? <span className="chip">oficial</span> : <span className="chip warn">prévia</span>}
+                    <td className="m-head">
+                      Foto nº {s.id} {s.official ? <span className="chip">oficial</span> : <span className="chip warn">prévia</span>}
                     </td>
-                    <td>{br(s.base_date)}</td>
-                    <td>{DT.format(new Date(s.taken_at))}</td>
-                    <td>{s.taken_by_name || SOURCE[s.source] || s.source}</td>
-                    <td className="num">{INT.format(s.totals.groups)}</td>
-                    <td className="num">{BRL.format(s.totals.value)}</td>
-                    <td className="num">{BRL.format(s.totals.pjValue)}</td>
-                    <td className="num">{BRL.format(s.totals.pfValue)}</td>
-                    <td className="num">{BRL.format(s.totals.noNfValue)}</td>
-                    <td className="num"><b>{BRL.format(s.totals.credit)}</b></td>
-                    <td>
+                    <td data-label="Data-base">{br(s.base_date)}</td>
+                    <td data-label="Tirada em">{DT.format(new Date(s.taken_at))}</td>
+                    <td data-label="Por">{s.taken_by_name || SOURCE[s.source] || s.source}</td>
+                    <td className="num" data-label="Grupos">{INT.format(s.totals.groups)}</td>
+                    <td className="num" data-label="Valor estoque">{BRL.format(s.totals.value)}</td>
+                    <td className="num" data-label="Coberto PJ">{BRL.format(s.totals.pjValue)}</td>
+                    <td className="num" data-label="Coberto PF">{BRL.format(s.totals.pfValue)}</td>
+                    <td className="num" data-label="Sem NF">{BRL.format(s.totals.noNfValue)}</td>
+                    <td className="num m-full" data-label="Crédito CBS"><b>{BRL.format(s.totals.credit)}</b></td>
+                    <td className="m-end">
                       <a className="btn secondary" href={`/api/estoque/credito-cbs/${s.id}/excel`}>
                         <Icon name="excel" size={16} /> Excel
                       </a>

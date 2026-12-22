@@ -101,7 +101,7 @@ export default function MateriaPrimaView() {
   }
 
   return (
-    <div className="estoque">
+    <div className="estoque mp">
       <header className="head">
         <div>
           <div className="eyebrow">
@@ -112,7 +112,7 @@ export default function MateriaPrimaView() {
             Saldo físico da Matriz (grupos 01 e 02) a custo de última compra, com o fornecedor e a nota da última compra.
           </p>
         </div>
-        <div className="row no-print" style={{ gap: 8 }}>
+        <div className="row no-print head-actions" style={{ gap: 8 }}>
           <button className="btn secondary" onClick={load} disabled={loading}>
             {loading ? "Atualizando…" : "Atualizar"}
           </button>
@@ -136,9 +136,8 @@ export default function MateriaPrimaView() {
       </div>
 
       <form
-        className="filters no-print"
+        className="filters no-print mp-filters"
         role="search"
-        style={{ gridTemplateColumns: "minmax(220px, 1fr) auto" }}
         onSubmit={(e) => {
           e.preventDefault();
           setBusca(draft);
@@ -148,7 +147,7 @@ export default function MateriaPrimaView() {
           <label htmlFor="mp-busca">Buscar</label>
           <input id="mp-busca" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Grupo, descrição, fornecedor, CNPJ ou nº da nota" />
         </div>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row m-fill" style={{ gap: 8 }}>
           <button className="btn" type="submit">Filtrar</button>
           {busca ? (
             <button className="btn secondary" type="button" onClick={() => { setDraft(""); setBusca(""); }}>
@@ -188,8 +187,8 @@ export default function MateriaPrimaView() {
             </div>
           </section>
 
-          <div className="table-wrap" style={{ maxHeight: 640 }}>
-            <table>
+          <div className="table-wrap m-cards-wrap" style={{ maxHeight: 640 }}>
+            <table className="m-cards">
               <thead>
                 <tr>
                   {COLS.map(([k, label, num]) => (
@@ -200,16 +199,19 @@ export default function MateriaPrimaView() {
               <tbody>
                 {rows.slice(0, ROW_LIMIT).map((r) => (
                   <tr key={r.ref}>
-                    <td className="mono" translate="no">{r.ref}</td>
-                    <td>{r.name}</td>
-                    <td>{r.unit}</td>
-                    <td className="num">{NUM.format(r.qty)}</td>
-                    <td className="num">{NUM.format(r.cost)}</td>
-                    <td className="num">{NUM.format(r.value)}</td>
-                    <td title={r.supplierDoc || ""}>{r.supplier || "—"}</td>
-                    <td className="num">{r.invoice ?? "—"}</td>
-                    <td>{dateBr(r.invoiceDate)}</td>
-                    <td>
+                    <td className="mono m-hide" translate="no">{r.ref}</td>
+                    <td className="m-hide">{r.name}</td>
+                    <td className="m-hide">{r.unit}</td>
+                    <td className="m-head m-only-cell">
+                      <span className="mono" translate="no">{r.ref}</span> <span>{r.name}</span>
+                    </td>
+                    <td className="num" data-label={`Físico${r.unit ? ` (${r.unit})` : ""}`}>{NUM.format(r.qty)}</td>
+                    <td className="num" data-label="Custo últ. compra">{NUM.format(r.cost)}</td>
+                    <td className="num" data-label="Valor total">{NUM.format(r.value)}</td>
+                    <td className="m-full" data-label="Fornecedor" title={r.supplierDoc || ""}>{r.supplier || "—"}</td>
+                    <td className="num" data-label="NF última">{r.invoice ?? "—"}</td>
+                    <td data-label="Data NF">{dateBr(r.invoiceDate)}</td>
+                    <td data-label="Origem">
                       <span className={`chip ${ORIGIN_CHIP[r.origin]}`} title={ORIGIN_HELP[r.origin]}>
                         {r.origin}
                       </span>

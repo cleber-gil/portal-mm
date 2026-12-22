@@ -182,3 +182,20 @@
   .estoque .pbi-tabela td:nth-child(4) { font-size: 9px; }
   .estoque .pbi-tabela th { letter-spacing: 0; }
 }
+
+/* Matéria-prima e Crédito CBS (.estoque.mp): tabela normal no computador, cartões no celular.
+   Desfaz as regras do Estoque que escondem .m-cards e as ações do cabeçalho no celular. */
+.estoque.mp .mp-filters { grid-template-columns: minmax(220px, 1fr) auto; }
+.estoque.mp table.m-cards { display: table; }
+.estoque.mp td.m-only-cell { display: none; }
+@media (max-width: 760px) {
+  .estoque.mp .head .row { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .estoque.mp .head .row .btn { justify-content: center; width: 100%; }
+  .estoque.mp .head p { display: block; font-size: 13px; }
+  .estoque.mp .mp-filters { grid-template-columns: 1fr; }
+  .estoque.mp table.m-cards { display: block !important; }
+  .estoque.mp table.m-cards td.m-only-cell { display: flex; }
+  .estoque.mp table.m-cards td.m-hide { display: none !important; }
+  .estoque.mp .metrics { grid-template-columns: 1fr 1fr; }
+  .estoque.mp .toolbar { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
