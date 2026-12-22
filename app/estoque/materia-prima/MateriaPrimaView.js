@@ -105,7 +105,7 @@ export default function MateriaPrimaView() {
       <header className="head">
         <div>
           <div className="eyebrow">
-            <Link href="/estoque">Estoque</Link> · TOTVS Moda · atualiza a cada 30 min
+            <Link href="/estoque">Estoque</Link> · <Link href="/estoque/credito-cbs">Crédito CBS</Link> · TOTVS Moda · atualiza a cada 30 min
           </div>
           <h1>Matéria-prima · última compra</h1>
           <p>
