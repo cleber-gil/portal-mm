@@ -775,7 +775,15 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
                           <Fragment key={k}>
                           <tr className={r.out ? "has-out" : undefined} onClick={r.out ? () => setOpen(aberto ? null : k) : undefined}>
                             <td className="mono" translate="no">{r.reference}</td>
-                            <td className="pbi-mini">{baseName(r.name, r.size)}</td>
+                            <td className="pbi-mini">
+                              {baseName(r.name, r.size)}
+                              {(() => {
+                                const pr = priceOf(r);
+                                if (pr?.promo) return <span className="pbi-preco"><s>{money(pr.price)}</s> {money(pr.promo)}</span>;
+                                if (pr?.price) return <span className="pbi-preco">{money(pr.price)}</span>;
+                                return null;
+                              })()}
+                            </td>
                             <td className="pbi-mini">{r.color}</td>
                             <td>{nameOf[r.branchCode] || r.branchCode}</td>
                             <td className="mono">{r.size}</td>

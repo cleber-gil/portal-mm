@@ -170,3 +170,8 @@
   .estoque .pbi-tabela tr.pbi-sub td { background: var(--warn-soft) !important; font-size: 10.5px; line-height: 1.4; }
   .estoque .pbi-tabela tr.pbi-sub .chip { font-size: 9.5px; padding: 1px 6px; }
 }
+
+@media (max-width: 760px) {
+  .estoque .pbi-tabela .pbi-preco { display: block; margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .estoque .pbi-tabela .pbi-preco s { font-weight: 400; color: var(--muted); font-size: 8.5px; }
+}
