@@ -372,6 +372,15 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
       onlyOut ? outQty(b) - outQty(a) || b.branchStock - a.branchStock : b.branchStock - a.branchStock || outQty(b) - outQty(a)
     );
   }, [products, outIndex, search, color, size, branch, onlyOut, branchChoices, refSel, colorSel, sizeSel]);
+  // caixas Cor/Tam. do celular: só o que existe na referência pesquisada
+  const [pbiColors, pbiSizes] = useMemo(() => {
+    const term = search.trim().toUpperCase().replace(/\s+/g, "");
+    const src = term ? products.filter((p) => (String(p.reference) + String(p.name)).toUpperCase().replace(/\s+/g, "").includes(term)) : products;
+    return [
+      [...new Set(src.map((p) => p.color).filter(Boolean))].sort(),
+      [...new Set(src.map((p) => p.size).filter(Boolean))].sort(sizeCmp),
+    ];
+  }, [products, search]);
   const refOptions = useMemo(() => [...new Set(products.map((p) => p.reference).filter(Boolean))].sort(), [products]);
 
 
@@ -698,8 +707,8 @@ export default function EstoqueView({ branches, restricted, canMatrix, initialVi
               {!fiscal ? (
                 <div className="pbi">
                   <div className="pbi-filtros">
-                    <CheckList title="Cor" options={colorOptions} value={colorSel} onChange={setColorSel} />
-                    <CheckList title="Tam." options={[...sizeOptions].sort(sizeCmp)} value={sizeSel} onChange={setSizeSel} />
+                    <CheckList title="Cor" options={pbiColors} value={colorSel} onChange={setColorSel} />
+                    <CheckList title="Tam." options={pbiSizes} value={sizeSel} onChange={setSizeSel} />
                   </div>
                   {search.trim() || refSel.length || colorSel.length || sizeSel.length ? (
                     <div className="m-resumo" role="status">
