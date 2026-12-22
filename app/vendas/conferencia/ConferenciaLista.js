@@ -46,7 +46,7 @@ export default function ConferenciaLista({ items, reasons, exportHref }) {
           <label htmlFor="cBusca">Nota, cliente ou vendedora</label>
           <input id="cBusca" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar…" />
         </div>
-        <a className="btn" href={exportHref}>Exportar Excel</a>
+        <a className="btn export-btn" href={exportHref}>Exportar Excel</a>
       </div>
       {motivo ? <p className="small muted">{reasons[motivo].hint}</p> : null}
       <p className="small muted">{rows.length} linhas · {money(soma)} no Por notas</p>

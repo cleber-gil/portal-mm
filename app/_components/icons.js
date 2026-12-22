@@ -62,5 +62,6 @@ export function Icon({ name, size = 18, ...rest }) {
     desfazer: ArrowCounterClockwise,
   };
   const C = map[name];
-  return C ? <C size={size} weight={WEIGHT} aria-hidden="true" {...rest} /> : null;
+  const cls = [`ico-${name}`, rest.className].filter(Boolean).join(" ");
+  return C ? <C size={size} weight={WEIGHT} aria-hidden="true" {...rest} className={cls} /> : null;
 }

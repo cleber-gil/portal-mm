@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "./_components/icons";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { RailNav, TopNav, soloModule } from "./_components/Shell";
 import { WidgetsSection, W, ConversasWidget, AniversariosWidget, NumerosWidget, FarolWidget } from "./_components/HomeWidgets";
 import { requireUser, canAccess } from "@/lib/core/auth";
@@ -109,6 +110,9 @@ export default async function Home({ searchParams }) {
   const user = await requireUser();
   const solo = soloModule(user);
   if (solo && !searchParams?.negado) redirect(solo.href);
+  // vendedora no celular: o Início é o CRM (aniversariantes do dia e clientes sem contato)
+  const ua = headers().get("user-agent") || "";
+  if (!searchParams?.negado && user.role === "usuario" && canAccess(user, "crm") && /Mobi|Android|iPhone|iPod/i.test(ua)) redirect("/crm");
   const vis = visibleBranches(user);
   const k = vis ? vis.join(",") : "";
   const sales = canAccess(user, "vendas");

@@ -453,3 +453,9 @@ th.sortable[aria-sort="ascending"] .th-arrow, th.sortable[aria-sort="descending"
 
 /* teclado aberto no celular: esconde a barra de baixo (o iPhone a empurra para o meio da tela) */
 html.kb-open .rail { display: none !important; }
+
+/* celular: sem exportações (Excel/PDF/Word) em nenhuma tela — só consulta */
+@media (max-width: 760px) {
+  .exports, .export-btn,
+  :is(a, button):has(> .ico-excel, > .ico-pdf, > .ico-word) { display: none !important; }
+}
