@@ -34,3 +34,10 @@
 .minhas .mv-tag { white-space: nowrap; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #f2f4f7; }
 .minhas .mv-tag.carteira { background: #eef4ff; }
 .minhas .mv-tag.ambas { background: #ecfdf3; }
+/* cliente da carteira: o cartão inteiro abre a ficha no CRM */
+.minhas .mv-list li:has(.mv-link) { position: relative; }
+.minhas .mv-link { font-weight: 700; color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.minhas .mv-link::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.minhas .mv-list li:has(.mv-link):hover { border-color: var(--text-2); }
+.minhas .mv-link:focus-visible { outline: none; }
+.minhas .mv-link:focus-visible::after { outline: 2px solid currentColor; outline-offset: 2px; }

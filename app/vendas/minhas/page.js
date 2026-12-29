@@ -1,6 +1,6 @@
 import Shell from "../../_components/Shell";
 import { Icon } from "../../_components/icons";
-import { requireSeller } from "@/lib/core/auth";
+import { requireSeller, canAccess } from "@/lib/core/auth";
 import { getSellerReport } from "@/lib/sales/sellerReport";
 import "../vendas.css";
 import "./minhas.css";
@@ -52,6 +52,7 @@ const ORIGEM = { atendida: "Atendida por mim", carteira: "Minha carteira", ambas
 
 export default async function MinhasVendasPage({ searchParams }) {
   const user = await requireSeller();
+  const temCrm = canAccess(user, "crm");
   const periods = quickPeriods();
   const end = ISO.test(searchParams?.end || "") ? searchParams.end : periods[0].end;
   let start = ISO.test(searchParams?.start || "") ? searchParams.start : periods[0].start;
@@ -163,7 +164,11 @@ export default async function MinhasVendasPage({ searchParams }) {
                   {r.notas.slice(0, 300).map((n) => (
                     <li key={`${n.loja}-${n.nota}-${n.devolucao ? "d" : "v"}`} className={n.devolucao ? "dev" : ""}>
                       <div className="mv-l1">
-                        <b className="mv-cli">{n.cliente}</b>
+                        {temCrm && n.codigo ? (
+                          <a className="mv-cli mv-link" href={`/crm?cliente=${n.codigo}`} title="Abrir a ficha da cliente">{n.cliente || "Ver ficha"}</a>
+                        ) : (
+                          <b className="mv-cli">{n.cliente}</b>
+                        )}
                         <b className="mv-val">{money(n.valor)}</b>
                       </div>
                       <div className="mv-l2 small muted">

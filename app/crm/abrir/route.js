@@ -43,7 +43,9 @@ export async function GET(req) {
   await audit(user.id, "crm", "abrir_crm", { perfil, lojas: payload.l });
 
   // no fragmento (#) o ticket não vai para logs de servidor nem para o Referer
-  const res = NextResponse.redirect(`${crmUrl}/#sso=${body}.${sig}`, 302);
+  const cliente = base.searchParams.get("cliente") || "";
+  const abrirCliente = /^\d{1,12}$/.test(cliente) ? `&cliente=${cliente}` : "";
+  const res = NextResponse.redirect(`${crmUrl}/#sso=${body}.${sig}${abrirCliente}`, 302);
   res.headers.set("Cache-Control", "no-store");
   return res;
 }
