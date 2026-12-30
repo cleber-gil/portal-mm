@@ -17,7 +17,7 @@ export default function manifest() {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Vendas", url: "/vendas", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Vendas", url: "/vendas/notas", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Estoque", url: "/estoque", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };

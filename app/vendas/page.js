@@ -266,6 +266,12 @@ export default async function VendasPage({ searchParams }) {
                   </span>
                 </div>
               ) : null}
+              {report.futureError ? (
+                <div className="alert warn" role="status" style={{ marginBottom: 12 }}>
+                  <Icon name="erro" />
+                  <span>A venda futura (5923/1923) não pôde ser somada agora ({report.futureError}). Os números abaixo estão sem ela.</span>
+                </div>
+              ) : null}
               <section className="metrics" aria-label="Resumo do período">
                 <div className="metric primary reveal" style={{ "--i": 0 }}>
                   <div className="value">{money(report.totals.net)}</div>
