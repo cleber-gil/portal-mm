@@ -184,8 +184,8 @@ export default async function VendasPage({ searchParams }) {
 
         <VendasTabs user={user} active="analitico" query={new URLSearchParams({ start, end }).toString()} />
         <p className="small muted" style={{ margin: "-4px 0 12px" }}>
-          Base de análise da TOTVS: <b>não inclui venda futura</b> (5923) nem a devolução dela (1923). O total oficial, igual ao
-          relatório de vendedores da TOTVS, está em <a href={`/vendas/notas?${new URLSearchParams({ start, end }).toString()}`}>Por notas fiscais</a>.
+          Inclui a venda futura (5923) e a devolução dela (1923), lidas das notas fiscais — mesmo total do relatório de
+          vendedores da TOTVS (COMR011).
         </p>
 
         <MobileCollapse summary={`${branchLabel} · ${day(start)} a ${day(end)}`}>
@@ -264,6 +264,12 @@ export default async function VendasPage({ searchParams }) {
                     ({report.intercompany.clients.slice(0, 2).join(", ")}
                     {report.intercompany.clients.length > 2 ? "…" : ""}) estão <b>fora</b> destes números.
                   </span>
+                </div>
+              ) : null}
+              {report.futureError ? (
+                <div className="alert warn" role="status" style={{ marginBottom: 12 }}>
+                  <Icon name="erro" />
+                  <span>A venda futura (5923/1923) não pôde ser somada agora ({report.futureError}). Os números abaixo estão sem ela.</span>
                 </div>
               ) : null}
               <section className="metrics" aria-label="Resumo do período">
